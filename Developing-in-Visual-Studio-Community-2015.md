@@ -39,9 +39,10 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
     - the **versioned** layout
     - multi-threaded mode
     - **static** C++ runtime
-    - the **debug** or **release** variant according to your Visual Studio project configuration.
+    - the **debug** or **release** variant according to your current Visual Studio project configuration.
 
     For example: `b2 --layout=versioned toolset=msvc variant=debug threading=multi runtime-link=static --with-system --with-date_time --with-regex`.
+[[images/vs2015_build_boost_libraries.png]]
 
     **NOTE:** Refer to the [Boost Getting Started on Windows guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details on these build options.
  * Right-click your Challenge project and go to Properties.
