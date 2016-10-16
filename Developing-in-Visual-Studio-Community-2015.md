@@ -5,7 +5,7 @@ Here I will describe the steps needed for **Microsoft Visual Studio Community 20
 * Make sure the repository has been cloned to somewhere on your computer. You may use the Git plugin inside Visual Studio to do this. You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
 * Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 
-[[images/vs2015_new_win32_console_project.png]] [[images/vs2015_new_application_wizard_empty_project.png]]
+<p align="center"><img src="images/vs2015_new_win32_console_project.png"/> <img src="images/vs2015_new_application_wizard_empty_project.png"/></p>
 
 * In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 
