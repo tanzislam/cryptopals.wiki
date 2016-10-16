@@ -8,7 +8,7 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
 * Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 [[images/vs2015_new_win32_console_project.png|align=center]] [[images/vs2015_new_application_wizard_empty_project.png|align=center]]
 
-**NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
+    **NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
 
 * In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 [[images/vs2015_add_source_and_header_files.png]]
