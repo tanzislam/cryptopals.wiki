@@ -34,8 +34,15 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
  * Change the **Runtime Library** option to "Multi-threaded (/MT)".
  * Click OK to save your change to the Release configuration and exit the Properties dialog box.
 * If the Challenge needs to link in a Boost library, do the following:
- * Build that Boost library with the **msvc** toolchain, **versioned** layout, multi-threaded mode, and **static** C++ runtime. Specify the **debug** or **release** variant according to your Visual Studio project configuration. For example: `b2 --layout=versioned toolset=msvc variant=debug threading=multi runtime-link=static --with-system`. Refer to the [Getting Started guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details.
+ * Build that Boost library with:
+  * the **msvc** toolchain
+  * the **versioned** layout
+  * multi-threaded mode
+  * **static** C++ runtime
+  Specify the **debug** or **release** variant according to your Visual Studio project configuration. For example: `b2 --layout=versioned toolset=msvc variant=debug threading=multi runtime-link=static --with-system --with-date_time --with-regex`.
+ **NOTE:** Refer to the [Boost Getting Started on Windows guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details.
  * Right-click your Challenge project and go to Properties.
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * Go to the **Configuration Properties -> Linker -> General** page, and under **Additional Library Directories** enlist the `${BOOST_DIR}\stage\lib` directory.
+[[images/vs2015_add_boost_library_directory.png]]
  * Click OK to save the changes and exit the dialog box.
