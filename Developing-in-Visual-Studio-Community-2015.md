@@ -3,6 +3,8 @@ For maximum portability across different UNIX-like systems, this project is buil
 Here I will describe the steps needed for **[Microsoft Visual Studio Community 2015](https://www.visualstudio.com/vs/community/)**. This will set up a separate build environment using Microsoft Visual C++, giving you access to the nicer debugging experience.
 
 * Make sure the repository has been cloned to somewhere on your computer. (You may use the Git plugin inside Visual Studio to do this, although any Git client will do -- e.g. [Git for Windows](https://git-for-windows.github.io/), [TortoiseGit](https://tortoisegit.org/), etc.) You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
+* Make sure you have the [EditorConfig plugin](http://editorconfig.org/) installed in **Tools -> Extensions and Updates**. If not, install it! (Restart required.) This will help you conform to various project-specific editor settings like indentation, charset, and line length.
+[[images/vs2015_editorconfig_plugin.png]]
 * Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 [[images/vs2015_new_win32_console_project.png|align=center]] [[images/vs2015_new_application_wizard_empty_project.png|align=center]]
 
