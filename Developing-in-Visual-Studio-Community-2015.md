@@ -8,6 +8,7 @@ Here I will describe the steps needed for **Microsoft Visual Studio Community 20
 * In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 [[images/vs2015_add_source_and_header_files.png]]
 * Open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
+[[images/vs2015_add_googletest_projects.png]]
 * Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 [[images/vs2015_add_references.png]]
 * Right-click your Challenge project and go to Properties. There:
