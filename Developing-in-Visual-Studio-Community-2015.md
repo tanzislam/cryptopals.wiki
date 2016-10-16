@@ -5,6 +5,9 @@ Here I will describe the steps needed for **Microsoft Visual Studio Community 20
 * Make sure the repository has been cloned to somewhere on your computer. You may use the Git plugin inside Visual Studio to do this. You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
 * Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 [[images/vs2015_new_win32_console_project.png|align=center]] [[images/vs2015_new_application_wizard_empty_project.png|align=center]]
+
+**NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
+
 * In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 [[images/vs2015_add_source_and_header_files.png]]
 * Open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
@@ -13,7 +16,8 @@ Here I will describe the steps needed for **Microsoft Visual Studio Community 20
 [[images/vs2015_add_references.png]]
 * Right-click your Challenge project and go to Properties. There:
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
- * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist `${GTEST_DIR}\googletest\include` and `${BOOST_DIR}` (i.e. the top-level directory of your Boost download).
+ * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist `${GTEST_DIR}\googletest\include`, `${BOOST_DIR}` (i.e. the top-level directory of your Boost download), and any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
+[[images/vs2015_add_compiler_include_directories.png]]
  * Click OK to save your changes and close the Properties dialog box.
 * The upgraded `gtest` and `gtest_main` projects have a bug in the Debug configuration -- the **Librarian** is configured to emit `$(OutDir)$(ProjectName)d.lib` but the overall target file path is still expected to be `$(OutDir)$(ProjectName).lib`. This causes a [MSB8012 warning](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8012)&rd=true). To fix this, do the following in each of them:
  * Right-click the project and go to Properties.
