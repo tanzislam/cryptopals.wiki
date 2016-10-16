@@ -44,7 +44,7 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
     For example: `b2 --layout=versioned toolset=msvc variant=debug threading=multi runtime-link=static --with-system --with-date_time --with-regex`.
 [[images/vs2015_build_boost_libraries.png]]
 
-    **NOTE:** Refer to the [Boost Getting Started on Windows guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details on these build options.
+     **NOTE:** Refer to the [Boost Getting Started on Windows guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details on these build options.
  * Right-click your Challenge project and go to Properties.
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * Go to the **Configuration Properties -> Linker -> General** page, and under **Additional Library Directories** enlist the `${BOOST_DIR}\stage\lib` directory.
