@@ -15,7 +15,8 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
 * Open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
 [[images/vs2015_add_googletest_projects.png]]
 * Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
-[[images/vs2015_add_references.png]]
+
+    [[images/vs2015_add_references.png]]
 * Right-click your Challenge project and go to Properties. There:
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist `${GTEST_DIR}\googletest\include`, `${BOOST_DIR}` (i.e. the top-level directory of your Boost download), and any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
