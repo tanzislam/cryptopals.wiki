@@ -1,8 +1,8 @@
 For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS-specific include path settings, for example. This does not mean an IDE cannot be used for development, but simply that some extra steps must be followed to import it into an IDE.
 
-Here I will describe the steps needed for **Microsoft Visual Studio Community 2015**. This will set up a separate build environment using Microsoft Visual C++, giving you access to the nicer debugging experience.
+Here I will describe the steps needed for **[Microsoft Visual Studio Community 2015](https://www.visualstudio.com/vs/community/)**. This will set up a separate build environment using Microsoft Visual C++, giving you access to the nicer debugging experience.
 
-* Make sure the repository has been cloned to somewhere on your computer. You may use the Git plugin inside Visual Studio to do this. You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
+* Make sure the repository has been cloned to somewhere on your computer. (You may use the Git plugin inside Visual Studio to do this, although any Git client will do -- e.g. [Git for Windows](https://git-for-windows.github.io/), [TortoiseGit](https://tortoisegit.org/), etc.) You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
 * Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 [[images/vs2015_new_win32_console_project.png|align=center]] [[images/vs2015_new_application_wizard_empty_project.png|align=center]]
 
@@ -23,11 +23,13 @@ Here I will describe the steps needed for **Microsoft Visual Studio Community 20
  * Right-click the project and go to Properties.
  * Choose "Debug" in the **Configuration** dropdown at the top of the dialog box.
  * In the **Configuration Properties -> General** page change the **Target Name** from `$(ProjectName)` to `$(ProjectName)d`.
+[[images/vs2015_fix_gtest_debug_target_name.png]]
  * Click OK to save your changes and close the Properties dialog box.
 * By default, a Visual C++ project uses a DLL version of the Runtime Library. However, since the `gtest` and `gtest_main` projects already specify the use of a statically-linked Runtime Library, the default setting for the Challenge project would cause a [LNK2038 error](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2038)&rd=true). To fix this, do the following:
  * Right-click your Challenge project and go to Properties.
  * At the top of the dialog box, choose "Debug" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * In the **Configuration Properties -> C/C++ -> Code Generation** page, change the **Runtime Library** option to "Multi-threaded Debug (/MTd)".
+[[images/vs2015_select_statically_linked_runtime_library.png]]
  * Stay in the same page, and change the **Configuration** dropdown at the top of the dialog box to "Release". Click **Yes** to the confirmation popup to save the Debug configuration at this point.
  * Change the **Runtime Library** option to "Multi-threaded (/MT)".
  * Click OK to save your change to the Release configuration and exit the Properties dialog box.
