@@ -1,0 +1,31 @@
+For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS-specific include path settings, for example. This does not mean an IDE cannot be used for development, but simply that some extra steps must be followed to import it into an IDE.
+
+Here I will describe the steps needed for **Microsoft Visual Studio Community 2015**. This will set up a separate build environment using Microsoft Visual C++, giving you access to the nicer debugging experience.
+
+* Make sure the repository has been cloned to somewhere on your computer. You may use the Git plugin inside Visual Studio to do this. You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
+* Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
+* In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
+* Open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
+* Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
+* Right-click your Challenge project and go to Properties. There:
+ * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
+ * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist `${GTEST_DIR}\googletest\include` and `${BOOST_DIR}` (i.e. the top-level directory of your Boost download).
+ * Click OK to save your changes and close the Properties dialog box.
+* The upgraded `gtest` and `gtest_main` projects have a bug in the Debug configuration -- the **Librarian** is configured to emit `$(OutDir)$(ProjectName)d.lib` but the overall target file path is still expected to be `$(OutDir)$(ProjectName).lib`. This causes a [MSB8012 warning](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8012)&rd=true). To fix this, do the following in each of them:
+ * Right-click the project and go to Properties.
+ * Choose "Debug" in the **Configuration** dropdown at the top of the dialog box.
+ * In the **Configuration Properties -> General** page change the **Target Name** from `$(ProjectName)` to `$(ProjectName)d`.
+ * Click OK to save your changes and close the Properties dialog box.
+* By default, a Visual C++ project uses a DLL version of the Runtime Library. However, since the `gtest` and `gtest_main` projects already specify the use of a statically-linked Runtime Library, the default setting for the Challenge project would cause a [LNK2038 error](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2038)&rd=true). To fix this, do the following:
+ * Right-click your Challenge project and go to Properties.
+ * At the top of the dialog box, choose "Debug" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
+ * In the **Configuration Properties -> C/C++ -> Code Generation** page, change the **Runtime Library** option to "Multi-threaded Debug (/MTd)".
+ * Stay in the same page, and change the **Configuration** dropdown at the top of the dialog box to "Release". Click **Yes** to the confirmation popup to save the Debug configuration at this point.
+ * Change the **Runtime Library** option to "Multi-threaded (/MT)".
+ * Click OK to save your change to the Release configuration and exit the Properties dialog box.
+* If the Challenge needs to link in a Boost library, do the following:
+ * Build that Boost library with the **msvc** toolchain, **versioned** layout, multi-threaded mode, and **static** C++ runtime. Specify the **debug** or **release** variant according to your Visual Studio project configuration. For example: `b2 --layout=versioned toolset=msvc variant=debug threading=multi runtime-link=static --with-system`. Refer to the [Getting Started guide](http://www.boost.org/doc/libs/1_62_0/more/getting_started/windows.html#prepare-to-use-a-boost-library-binary) for more details.
+ * Right-click your Challenge project and go to Properties.
+ * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
+ * Go to the **Configuration Properties -> Linker -> General** page, and under **Additional Library Directories** enlist the `${BOOST_DIR}\stage\lib` directory.
+ * Click OK to save the changes and exit the dialog box.
