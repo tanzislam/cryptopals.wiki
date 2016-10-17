@@ -68,3 +68,7 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
     [[images/vs2015_go_to_configuration_manager.png]] [[images/vs2015_configuration_manager_debug_for_libhunspell.png]]
  * The `libhunspell` project is configured to emit its output to a subdirectory of the usual configuration-specific output directory. This leads to our Challenge-specific project being unable to locate the `libhunspell.lib` file to link against, resulting in [LNK2019 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2019)&rd=true). To remedy this, go to the Properties for your Challenge project and under **Configuration Properties -> Linker -> General** enable the **Use Library Dependency Inputs** option for all configurations and platforms.
 [[images/vs2015_enable_use_library_dependency_inputs.png]]
+
+That's it, you should be up and running now!
+
+[[images/vs2015_build_success.png]] [[images/vs2015_debugging.png]]
