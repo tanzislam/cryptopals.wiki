@@ -20,8 +20,12 @@ This does not mean an IDE cannot be used for development, but simply that some e
     [[images/vs2015_add_references.png]]
 7. Right-click your Challenge project and go to Properties. There:
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
- * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist `${GTEST_DIR}\googletest\include`, `${BOOST_DIR}` (i.e. the top-level directory of your Boost download), and any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
-[[images/vs2015_add_compiler_include_directories.png]]
+ * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist:
+    - `${GTEST_DIR}\googletest\include`
+    - `${BOOST_DIR}` (i.e. the top-level directory of your Boost download)
+    - any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
+
+    [[images/vs2015_add_compiler_include_directories.png]]
  * Click OK to save your changes and close the Properties dialog box.
 8. The upgraded `gtest` and `gtest_main` projects have a bug in the Debug configuration -- the **Librarian** is configured to emit `$(OutDir)$(ProjectName)d.lib` but the overall target file path is still expected to be `$(OutDir)$(ProjectName).lib`. This causes a [MSB8012 warning](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8012)&rd=true). To fix this, do the following in each of them:
  * Right-click the project and go to Properties.
