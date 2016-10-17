@@ -54,3 +54,15 @@ Here I will describe the steps needed for **[Microsoft Visual Studio Community 2
  * Go to the **Configuration Properties -> Linker -> General** page, and under **Additional Library Directories** enlist the `${BOOST_DIR}\stage\lib` directory.
 [[images/vs2015_add_boost_library_directory.png]]
  * Click OK to save the changes and exit the dialog box.
+11. If the Challenge needs to link in the Hunspell library, do the following:
+ * In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the `${HUNSPELL_DIR}\src\win_api\libhunspell.vcproj` project file. (You may be prompted to carry out a one-time conversion at this point.)
+[[images/vs2015_open_libhunspell_project_file.png]] [[images/vs2015_add_libhunspell_project.png]]
+ * Enlist the now-opened `libhunspell` project under **References** of your Challenge-specific project.
+[[images/vs2015_add_libhunspell_reference.png]]
+ * Go to the Properties for your Challenge-specific project, and under **Configuration Properties -> C/C++ -> General** enlist the `${HUNSPELL_DIR}\src\hunspell` directory in **Additional Include Directories** for all configurations and platforms.
+ * Also in the Properties page, under **Configuration Properties -> Debugging** choose **Local Windows Debugger** in the top-level dropdown. Then in **Environment** specify the `HUNSPELL_AFFIX_PATH` and `HUNSPELL_DICT_PATH` environment variables with values (i.e. the pathnames to the `.aff` and `.dic` files).
+[[images/vs2015_hunspell_dictionary_environment_variables.png]]
+ * The default configuration of `libhunspell` is to produce a DLL, but we'll use the static library configuration to avoid having to specify the DLL path at run-time. To accomplish this, go to the **Configuration Manager** and make sure that the "Debug" configuration of `libhunspell` is selected for the "Debug" configuration of the Solution, and that the "Release" configuration of `libhunspell` is selected for the "Release" configuration of the Solution.
+[[images/vs2015_go_to_configuration_manager.png]] [[images/vs2015_configuration_manager_debug_for_libhunspell.png]]
+ * The `libhunspell` project is configured to emit its output to a subdirectory of the usual configuration-specific output directory. This leads to our Challenge-specific project being unable to locate the `libhunspell.lib` file to link against, resulting in [LNK2019 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2019)&rd=true). To remedy this, go to the Properties for your Challenge project and under **Configuration Properties -> Linker -> General** enable the **Use Library Dependency Inputs** option for all configurations and platforms.
+[[images/vs2015_enable_use_library_dependency_inputs.png]]
