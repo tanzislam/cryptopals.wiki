@@ -72,6 +72,16 @@ This does not mean an IDE cannot be used for development, but simply that some e
     [[images/vs2015_go_to_configuration_manager.png]] [[images/vs2015_configuration_manager_debug_for_libhunspell.png]]
  * The `libhunspell` project is configured to emit its output to a subdirectory of the usual configuration-specific output directory. This leads to our Challenge-specific project being unable to locate the `libhunspell.lib` file to link against, resulting in [LNK2019 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2019)&rd=true). To remedy this, go to the Properties for your Challenge project and under **Configuration Properties -> Linker -> General** enable the **Use Library Dependency Inputs** option for all configurations and platforms.
 [[images/vs2015_enable_use_library_dependency_inputs.png]]
+12. If the Challenge needs to link in the Crypto++ library, do the following:
+ * In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the `${CRYPTOPP_DIR}\cryptlib.vcxproj` project file.
+[[images/vs2015_open_cryptlib_project_file.png]] [[images/vs2015_add_cryptlib_project.png]]
+ * Enlist the now-opened `cryptlib` project under **References** of your Challenge-specific project.
+
+    [[images/vs2015_add_cryptlib_reference.png]]
+ * Go to the Properties for your Challenge-specific project, and under **Configuration Properties -> C/C++ -> General** enlist the `${CRYPTOPP_DIR}` directory in **Additional Include Directories** for all configurations and platforms.
+[[images/vs2015_add_cryptopp_include_directory.png]]
+ * The `cryptlib` project is configured to build with the Build Tools for Microsoft Visual Studio 10.0, which would normally not be present on your system unless you also have that earlier version installed. This causes a [MSB8020 error](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8020)&rd=true). To fix this, right-click the **cryptlib** project and use the **Upgrade VC++ Compiler and Libraries** option to point it at your installed toolset. (You will get a confirmation popup as below.)
+[[images/vs2015_cryptlib_upgrade_compiler_and_libraries.png]]
 
 That's it, you should be up and running now!
 
