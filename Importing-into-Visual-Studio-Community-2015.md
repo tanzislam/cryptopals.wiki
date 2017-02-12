@@ -1,10 +1,10 @@
 ### Quick Links:
-- [Getting started](#Getting started)
-- [Building a simple Challenge solution (with Boost headers and Google Test)](#Building a simple Challenge solution (with Boost headers and Google Test))
-- [Linking in a Boost library](#Linking in a Boost library)
-- [Using the Hunspell library](#Using the Hunspell library)
-- [Using the Crypto++ library](#Using the Crypto++ library)
-- [You're done!](#You're done!)
+- [Getting started](#getting-started)
+- [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test))
+- [Linking in a Boost library](#linking-in-a-boost-library)
+- [Using the Hunspell library](#using-the-hunspell-library)
+- [Using the Crypto++ library](#using-the-crypto-library)
+- [You're done!](#youre-done)
 
 For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS- or machine-specific include path settings.
 
