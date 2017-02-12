@@ -1,24 +1,35 @@
+### Quick Links:
+- [Getting started](#Getting started)
+- [Building a simple Challenge solution (with Boost headers and Google Test)](#Building a simple Challenge solution (with Boost headers and Google Test))
+- [Linking in a Boost library](#Linking in a Boost library)
+- [Using the Hunspell library](#Using the Hunspell library)
+- [Using the Crypto++ library](#Using the Crypto++ library)
+- [You're done!](#You're done!)
+
 For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS- or machine-specific include path settings.
 
 This does not mean an IDE cannot be used for development, but simply that some extra steps must be followed to import it into an IDE. Here I will describe the steps needed for **[Microsoft Visual Studio Community 2015](https://www.visualstudio.com/vs/community/)**. This will set up a separate build environment using Microsoft Visual C++, giving you full access to its awesome debugging experience.
 
-1. Make sure the repository has been cloned to somewhere on your computer. (You may use the [Git](https://visualstudiogallery.msdn.microsoft.com/abafc7d6-dcaa-40f4-8a5e-d6724bdb980c) or [GitHub plugin](https://visualstudio.github.com/) inside Visual Studio to do this, although any Git client will do -- e.g. [Git for Windows](https://git-for-windows.github.io/), [TortoiseGit](https://tortoisegit.org/), etc.) You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
-2. Make sure you have the [EditorConfig plugin](http://editorconfig.org/) installed in **Tools -> Extensions and Updates**. If not, install it! (Restart required.) This will help you conform to various project-specific editor settings like indentation, charset, and line length.
+### Getting started
+- Make sure the repository has been cloned to somewhere on your computer. (You may use the [Git](https://visualstudiogallery.msdn.microsoft.com/abafc7d6-dcaa-40f4-8a5e-d6724bdb980c) or [GitHub plugin](https://visualstudio.github.com/) inside Visual Studio to do this, although any Git client will do -- e.g. [Git for Windows](https://git-for-windows.github.io/), [TortoiseGit](https://tortoisegit.org/), etc.) You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
+- Make sure you have the [EditorConfig plugin](http://editorconfig.org/) installed in **Tools -> Extensions and Updates**. If not, install it! (Restart required.) This will help you conform to various project-specific editor settings like indentation, charset, and line length.
 ![](images/vs2015_editorconfig_plugin.png)
-3. Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
+
+### Building a simple Challenge solution (with Boost headers and Google Test)
+- Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 ![](images/vs2015_new_win32_console_project.png) ![](images/vs2015_new_application_wizard_empty_project.png)
 
     **NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
 
-4. In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add -> Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
+- In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add -> Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 
     ![](images/vs2015_add_source_and_header_files.png)
-5. In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
+- In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
 ![](images/vs2015_open_existing_gtest_project.png) ![](images/vs2015_add_googletest_projects.png)
-6. Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
+- Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 
     ![](images/vs2015_add_references.png)
-7. Right-click your Challenge project and go to Properties. There:
+- Right-click your Challenge project and go to Properties. There:
  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist:
     - `${GTEST_DIR}\googletest\include`
@@ -27,13 +38,13 @@ This does not mean an IDE cannot be used for development, but simply that some e
 
     ![](images/vs2015_add_compiler_include_directories.png)
  * Click OK to save your changes and close the Properties dialog box.
-8. The upgraded `gtest` and `gtest_main` projects have a bug in the Debug configuration -- the **Librarian** is configured to emit `$(OutDir)$(ProjectName)d.lib` but the overall target file path is still expected to be `$(OutDir)$(ProjectName).lib`. This causes a [MSB8012 warning](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8012)&rd=true). To fix this, do the following in each of them:
+- The upgraded `gtest` and `gtest_main` projects have a bug in the Debug configuration -- the **Librarian** is configured to emit `$(OutDir)$(ProjectName)d.lib` but the overall target file path is still expected to be `$(OutDir)$(ProjectName).lib`. This causes a [MSB8012 warning](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(MSB8012)&rd=true). To fix this, do the following in each of them:
  * Right-click the project and go to Properties.
  * Choose "Debug" in the **Configuration** dropdown at the top of the dialog box.
  * In the **Configuration Properties -> General** page change the **Target Name** from `$(ProjectName)` to `$(ProjectName)d`.
 ![](images/vs2015_fix_gtest_debug_target_name.png)
  * Click OK to save your changes and close the Properties dialog box.
-9. By default, a Visual C++ project uses a DLL version of the Runtime Library. However, since the `gtest` and `gtest_main` projects already specify the use of a statically-linked Runtime Library, the default setting for the Challenge project would cause a [LNK2038 error](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2038)&rd=true). To fix this, do the following:
+- By default, a Visual C++ project uses a DLL version of the Runtime Library. However, since the `gtest` and `gtest_main` projects already specify the use of a statically-linked Runtime Library, the default setting for the Challenge project would cause a [LNK2038 error](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2038)&rd=true). To fix this, do the following:
  * Right-click your Challenge project and go to Properties.
  * At the top of the dialog box, choose "Debug" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
  * In the **Configuration Properties -> C/C++ -> Code Generation** page, change the **Runtime Library** option to "Multi-threaded Debug (/MTd)".
@@ -41,7 +52,9 @@ This does not mean an IDE cannot be used for development, but simply that some e
  * Stay in the same page, and change the **Configuration** dropdown at the top of the dialog box to "Release". Click **Yes** to the confirmation popup to save the Debug configuration at this point.
  * Change the **Runtime Library** option to "Multi-threaded (/MT)".
  * Click OK to save your change to the Release configuration and exit the Properties dialog box.
-10. If the Challenge needs to link in a Boost library, do the following:
+
+### Linking in a Boost library
+- If the Challenge needs to link in a Boost library, do the following:
  * Build that Boost library with:
     - the **msvc** toolchain
     - the **versioned** layout
@@ -58,7 +71,9 @@ This does not mean an IDE cannot be used for development, but simply that some e
  * Go to the **Configuration Properties -> Linker -> General** page, and under **Additional Library Directories** enlist the `${BOOST_DIR}\stage\lib` directory.
 ![](images/vs2015_add_boost_library_directory.png)
  * Click OK to save the changes and exit the dialog box.
-11. If the Challenge needs to link in the Hunspell library, do the following:
+
+### Using the Hunspell library
+- If the Challenge needs to link in the Hunspell library, do the following:
  * In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the `${HUNSPELL_DIR}\src\win_api\libhunspell.vcproj` project file. (You may be prompted to carry out a one-time conversion at this point.)
 ![](images/vs2015_open_libhunspell_project_file.png) ![](images/vs2015_add_libhunspell_project.png)
  * Enlist the now-opened `libhunspell` project under **References** of your Challenge-specific project.
@@ -72,7 +87,9 @@ This does not mean an IDE cannot be used for development, but simply that some e
     ![](images/vs2015_go_to_configuration_manager.png) ![](images/vs2015_configuration_manager_debug_for_libhunspell.png)
  * The `libhunspell` project is configured to emit its output to a subdirectory of the usual configuration-specific output directory. This leads to our Challenge-specific project being unable to locate the `libhunspell.lib` file to link against, resulting in [LNK2019 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2019)&rd=true). To remedy this, go to the Properties for your Challenge project and under **Configuration Properties -> Linker -> General** enable the **Use Library Dependency Inputs** option for all configurations and platforms.
 ![](images/vs2015_enable_use_library_dependency_inputs.png)
-12. If the Challenge needs to link in the Crypto++ library, do the following:
+
+### Using the Crypto++ library
+- If the Challenge needs to link in the Crypto++ library, do the following:
  * In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the `${CRYPTOPP_DIR}\cryptlib.vcxproj` project file.
 ![](images/vs2015_open_cryptlib_project_file.png) ![](images/vs2015_add_cryptlib_project.png)
  * Enlist the now-opened `cryptlib` project under **References** of your Challenge-specific project.
@@ -85,6 +102,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
  * In some cases the `cryptlib` project will fail to build with some unresolved external symbols (`_MASM_RRA_GenerateBlock` and `_MASM_RSA_GenerateBlock`), resulting in [LNK2001 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2001)&rd=true). This problem seems to be caused by the `rdrand.cpp` translation unit, and it can be worked around by excluding that file from the "Debug" and "Release" build configurations.
 ![](images/vs2015_exclude_rdrand_cpp_from_build_configuration.png)
 
+### You're done!
 That's it, you should be up and running now!
 
 ![](images/vs2015_build_success.png) ![](images/vs2015_debugging.png)
