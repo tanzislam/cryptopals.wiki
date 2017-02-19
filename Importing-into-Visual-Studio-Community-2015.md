@@ -77,7 +77,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
  * In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the `${HUNSPELL_DIR}\src\win_api\libhunspell.vcproj` project file. (You may be prompted to carry out a one-time conversion at this point.)
 ![](images/vs2015_open_libhunspell_project_file.png) ![](images/vs2015_add_libhunspell_project.png)
 
-     **NOTE:** This project file was removed in [December 2016](https://github.com/hunspell/hunspell/commit/442f652aab52bf46be1860bc305dfab1b821a9e3), so you will need to extract the project file from an earlier commit (using the `git checkout <COMMIT-ID> -- <FILEPATH>` syntax).
+     **NOTE:** This project file was removed in [December 2016](https://github.com/hunspell/hunspell/commit/442f652aab52bf46be1860bc305dfab1b821a9e3), so you will need to extract the project file from an earlier commit (using `git checkout 442f652a~1 -- src/win_api/libhunspell.vcproj`, etc.).
  * Enlist the now-opened `libhunspell` project under **References** of your Challenge-specific project.
 
     ![](images/vs2015_add_libhunspell_reference.png)
