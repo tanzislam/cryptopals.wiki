@@ -1,6 +1,6 @@
 ### Quick Links:
 - [Getting started](#getting-started)
-- [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test))
+- [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Using the Crypto++ library](#using-the-crypto-library)
