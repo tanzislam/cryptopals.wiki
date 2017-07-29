@@ -116,6 +116,7 @@ If the Challenge needs to link in the Crypto++ library, do the following:
 ![](images/vs2015_open_cryptlib_project_file.png) ![](images/vs2015_add_cryptlib_project.png)
 
 - Enlist the now-opened `cryptlib` project under **References** of your Challenge-specific project.
+
 ![](images/vs2015_add_cryptlib_reference.png)
 
 - Go to the Properties for your Challenge-specific project, and under **Configuration Properties -> C/C++ -> General** enlist the `${CRYPTOPP_DIR}` directory in **Additional Include Directories** for all configurations and platforms.
