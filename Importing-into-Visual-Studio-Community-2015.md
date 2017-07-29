@@ -29,6 +29,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
 ![](images/vs2015_open_existing_gtest_project.png) ![](images/vs2015_add_googletest_projects.png)
 
 - Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
+
     ![](images/vs2015_add_references.png)
 	
 - Right-click your Challenge project and go to Properties. There:
@@ -117,7 +118,7 @@ If the Challenge needs to link in the Crypto++ library, do the following:
 
 - Enlist the now-opened `cryptlib` project under **References** of your Challenge-specific project.
 
-![](images/vs2015_add_cryptlib_reference.png)
+    ![](images/vs2015_add_cryptlib_reference.png)
 
 - Go to the Properties for your Challenge-specific project, and under **Configuration Properties -> C/C++ -> General** enlist the `${CRYPTOPP_DIR}` directory in **Additional Include Directories** for all configurations and platforms.
 ![](images/vs2015_add_cryptopp_include_directory.png)
