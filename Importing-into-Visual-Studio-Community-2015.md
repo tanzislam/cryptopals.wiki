@@ -8,13 +8,15 @@
 
 For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS- or machine-specific include path settings.
 
-This does not mean an IDE cannot be used for development, but simply that some extra steps must be followed to import it into an IDE. Here I will describe the steps needed for **[Microsoft Visual Studio Community 2015](https://www.visualstudio.com/vs/community/)**. This will set up a separate build environment using Microsoft Visual C++, giving you full access to its awesome debugging experience.
+This does not mean an IDE cannot be used for development, but simply that some extra steps must be followed to import it into an IDE. Here I will describe the steps needed for **[Microsoft Visual Studio Community 2015](https://www.visualstudio.com/vs/community/)** (with notes for later versions). This will set up a separate build environment using Microsoft Visual C++, giving you full access to its awesome debugging experience.
 
 ### Getting started
 - Make sure the repository has been cloned to somewhere on your computer. (You may use the [Git](https://visualstudiogallery.msdn.microsoft.com/abafc7d6-dcaa-40f4-8a5e-d6724bdb980c) or [GitHub plugin](https://visualstudio.github.com/) inside Visual Studio to do this, although any Git client will do -- e.g. [Git for Windows](https://git-for-windows.github.io/), [TortoiseGit](https://tortoisegit.org/), etc.) You will also need to download the Boost libraries and clone the Google Test repository somewhere in your computer.
 
 - Make sure you have the [EditorConfig plugin](http://editorconfig.org/) installed in **Tools -> Extensions and Updates**. If not, install it! (Restart required.) This will help you conform to various project-specific editor settings like indentation, charset, and line length.
 ![](images/vs2015_editorconfig_plugin.png)
+
+    **NOTE:** Visual Studio 2017 does not need the EditorConfig plugin as it has the functionality built in.
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
 - Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
@@ -57,6 +59,13 @@ This does not mean an IDE cannot be used for development, but simply that some e
   * Stay in the same page, and change the **Configuration** dropdown at the top of the dialog box to "Release". Click **Yes** to the confirmation popup to save the Debug configuration at this point.
   * Change the **Runtime Library** option to "Multi-threaded (/MT)".
   * Click OK to save your change to the Release configuration and exit the Properties dialog box.
+
+- On Windows, the Google Test library by default (since v1.6) silences most Structured Exception Handling (SEH) exceptions. The C/C++ `assert()` macro is implemented in Windows using SEH exceptions, and therefore assertion failures are handled internally by the Google Test framework -- preventing a debugger from seeing them. To allow assertion failures break into the Visual Studio debugger, specify the `--gtest_catch_exceptions=0` command-line option as follows:
+  * Right-click your Challenge project and go to Properties.
+  * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
+  * In the **Configuration Properties -> Debugging** page, add `--gtest_catch_exceptions=0` to the **Command Arguments** option.
+  ![](images/vs2017_set_cmdline_option_to_disable_seh_exception_handling_by_googletest.png)
+  * Click OK to save your changes and close the Properties dialog box.
 
 ### Linking in a Boost library
 If the Challenge needs to link in a Boost library, do the following:
