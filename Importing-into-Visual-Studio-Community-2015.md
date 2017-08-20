@@ -16,13 +16,15 @@ This does not mean an IDE cannot be used for development, but simply that some e
 - Make sure you have the [EditorConfig plugin](http://editorconfig.org/) installed in **Tools -> Extensions and Updates**. If not, install it! (Restart required.) This will help you conform to various project-specific editor settings like indentation, charset, and line length.
 ![](images/vs2015_editorconfig_plugin.png)
 
-    **NOTE:** Visual Studio 2017 does not need the EditorConfig plugin as it has the functionality built in.
+    **NOTE:** Visual Studio 2017 [does not need the EditorConfig plugin](https://github.com/editorconfig/editorconfig-visualstudio#vs-2017) as it has the functionality built in.
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
 - Create a new **Win32 Console Application** project, specifying the inner Challenge-specific directory as the Location. In the Win32 Application Wizard, go to the Application Settings page and check the **Empty project** checkbox before clicking Finish.
 ![](images/vs2015_new_win32_console_project.png) ![](images/vs2015_new_application_wizard_empty_project.png)
 
     **NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
+
+    **NOTE:** In Visual Studio 2017 Update 15.3 the project template and wizard [have been renamed](https://blogs.msdn.microsoft.com/vcblog/2017/08/15/changes-to-project-templates-and-code-wizards-in-15-3/) to **Windows Console Application** template and **Windows Desktop Project** wizard respectively.
 
 - In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add -> Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 
