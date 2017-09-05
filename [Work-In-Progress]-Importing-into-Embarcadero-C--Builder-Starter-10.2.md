@@ -1,5 +1,113 @@
+### Quick Links:
+- [Getting started](#getting-started)
+- [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
+- [(Still to come) Linking in a Boost library](#still-to-come-linking-in-a-boost-library)
+- [(Still to come) Using the Hunspell library](#still-to-come-using-the-hunspell-library)
+- [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
+
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
 
 The first thing one should know about this environment is that there are actually [**two** 32-bit C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one (it is an easy setting to change in Project Options).
 
-Aside from this, our core dependencies Boost and Google Test used to support the Borland/CodeGear tools once upon a time, but have decided to drop official support at least several years ago. Whatever toolchain-specific logic I found was written with the old `bcc32.exe` toolchain in mind, and neither project seems to have officially reconsidered their position after the Clang-enhanced `bcc32c.exe` was released in 2016. So I decided it would be a fun technical exercise to try and re-port them to the modern C++Builder toolchain. The effort is still in progress, and this wiki page will be updated as it progresses.
+Aside from this, our core dependencies Boost and Google Test used to support the Borland/CodeGear tools once upon a time, but have decided to drop official support at least several years ago. Whatever toolchain-specific logic I found was written with the old `bcc32.exe` toolchain in mind, and neither project seems to have officially reconsidered their position after the Clang-enhanced `bcc32c.exe` was released in 2016. So I decided it would be a fun exercise to try and re-port them to the modern C++Builder toolchain. The effort is still in progress, and this wiki page will be updated as it progresses.
+
+### Getting started
+- Clone the `cryptopals` project somewhere in your computer.
+    ```
+    > git clone https://github.com/tanzislam/cryptopals.git
+    ```
+
+- While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](boostorg/optional@3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
+  * Fully clone the modular Boost repository from GitHub using these commands (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/boost/wiki/Getting-Started#installing-boost) using the following commands in Windows Command Prompt:
+    ```
+    > git clone https://github.com/boostorg/boost.git
+    > cd boost
+    > git submodule update --init --recursive
+    > .\bootstrap.bat gcc
+    > .\b2 headers
+    ```
+
+    NOTE: `bootstrap.bat` defaults to the `msvc` toolchain, which for me encountered problems with the working directory after sourcing in `vcvarsall.bat` and then failing to find some Boost source files. I found it easy to work around the issue by specifying the `gcc` toolchain (which I already have from MinGW-w64) for building the Boost.Build engine.
+
+  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we'll need [my patch](boostorg/type_traits#46):
+    ```
+    ...
+    > pushd libs\type_traits
+    > git remote add tanzislam https://github.com/tanzislam/type_traits.git
+    > git fetch tanzislam
+    > git checkout tanzislam/fix_detail_namespace_for_borland
+    > popd
+    ```
+
+- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](google/googletest#1217) was declined by the Google Test maintainers, but  it is still available as follows:
+    ```
+    > git clone https://github.com/google/googletest.git
+    > cd googletest
+    > git remote add tanzislam https://github.com/tanzislam/googletest.git
+    > git fetch tanzislam
+    > git checkout tanzislam/port-to-borland
+    ```
+
+### Building a simple Challenge solution (with Boost headers and Google Test)
+- Create a new **Console Application** project, specifying one of the Challenge-specific source files as **project source** in the dialog. Also specify "None" for the **Target Framework**.
+
+    ![](images/c++builder_new_console_project.png) ![](images/c++builder_new_console_application.png)
+
+- In the **Project Manager**, right-click **Project 1.exe** and use the **Add...** item to add the source files listed in the `SRCS=` variable of the `GNUmakefile`.
+
+    ![](images/c++builder_add_source_files.png)
+
+- Change the toolchain to the Clang-enhanced compiler (`bcc32c.exe`) as follows:
+  * Right-click your Challenge project and go to **Options...**.
+  * At the top of the dialog box, choose "All Configurations - All Platforms" in the **Target** dropdown.
+  * Then go to the **C++ Compiler** page, and under **Classic Compiler** uncheck the **Use 'classic' Borland compiler, 32-bit Windows platform only** option to "false".
+
+    ![](images/c++builder_enable_clang_based_compiler.png)
+  * Click OK to save your changes and close the Properties dialog box.
+
+- In the **Project Manager**, right-click **ProjectGroup1** and use the **Add Existing Project...** option to open the existing `gtest.cbproj` and `gtest_main.cbproj` project files under `${GTEST_DIR}\googletest\codegear` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone).
+
+    ![](images/c++builder_open_existing_gtest_main_project.png)
+
+- The addition of the existing project files would have changed the active project. Change it back to **Project1.exe** by right-clicking it and choosing **Activate**, so that it is shown in bold again. Also ensure that all three projects are at the same configuration (Debug or Release), by using the **Set active configuration** menu in the **Project Manager** tool window. At this point your **Project Manager** tool window should look like this:
+
+    ![](images/c++builder_after_adding_googletest_projects.png)
+
+- Right-click the Challenge-specific project and click **Dependencies...**. In the popup, enable both the `gtest` and `gtest_main` projects as dependencies of `Project1`.
+
+    ![](images/c++builder_add_dependencies.png)
+
+- Right-click **Project1.exe** and go to **Options...**. In the dialog box:
+  * Change the **Target** dropdown to "All configurations - All platforms" if it isn't already so.
+  * Go to the **C++ (Shared Options)** page, and in **Include path** enlist:
+    - `${GTEST_DIR}\googletest\include`
+    - `${BOOST_DIR}` (i.e. the top-level directory of your Boost repo clone)
+    - any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
+
+    ![](images/c++builder_add_compiler_include_directories.png)
+  * Click OK to save your changes and close the dialog box.
+
+- At this point the source files should compile fine, but the link step will not be able to find the required libraries (`gtest.lib` and `gtest_main.lib`) -- resulting in several `[ilink32 Error]` messages in the **Build** tool window. We need to specify the names and locations of the two libraries; follow these steps:
+  * In the **Project Manager**, double-click the `Project1PCH1.h` file to open it. Then in the Code Editor window add these two lines at the end of the file:
+    ```cpp
+    #pragma link "gtest.lib"
+    #pragma link "gtest_main.lib"
+    ```
+
+  * Right-click **Project1.exe** and go to **Options...**. In the dialog box:
+    - Ensure that the **Target** dropdown is at "All configurations - All platforms" target.
+    - Go to the **C++ (Shared Options)** page.
+    - In **Library path**, enlist: `${GTEST_DIR}\googletest\codegear\$(Config)`. (Note that you should type in `$(Config)` exactly like this. It will be expanded to either "Debug" or "Release" when the project builds.)
+
+    ![](images/c++builder_add_googletest_library_path.png)
+    - Click OK to save your changes and close the dialog box.
+
+- Most (if not all) of the link errors should now be resolved. I was still encountering some undefined symbols in the C++ iostreams library, and I managed to remedy them by enabling the **Link with Dynamic RTL, 32-bit Windows platform only** setting in the **C++ Linker** page of **Project1.exe** -> **Options...**.
+
+    ![](images/c++builder_enable_dynamic_rtl.png)
+
+### (Still to come) Linking in a Boost library
+
+### (Still to come) Using the Hunspell library
+
+### (Still to come) Using the Crypto++ library
