@@ -24,7 +24,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
 
     **NOTE:** The Solution is created in a subdirectory of your Challenge directory. If you selected the **Create directory for solution** option, then the C++ Project will be located inside another directory level under the Solution. The screenshots here assume that you did not select that option.
 
-    **NOTE:** In Visual Studio 2017 Update 15.3 the project template and wizard [have been renamed](https://blogs.msdn.microsoft.com/vcblog/2017/08/15/changes-to-project-templates-and-code-wizards-in-15-3/) to **Windows Console Application** template and **Windows Desktop Project** wizard respectively.
+    **NOTE:** In Visual Studio 2017 Update 15.3 the project template and wizard [have been renamed](https://blogs.msdn.microsoft.com/vcblog/2017/08/15/changes-to-project-templates-and-code-wizards-in-15-3/) to **Windows Console Application** template and **Windows Desktop Project** wizard respectively. You need to use the latter to have the "Empty Project" option, to avoid inheriting any auto-generated files.
 
 - In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add -> Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 
