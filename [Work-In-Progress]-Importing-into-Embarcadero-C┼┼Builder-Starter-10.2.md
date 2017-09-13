@@ -7,7 +7,7 @@
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
 
-NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title](gollum/gollum#764). It should really be two plus-signs (U+002B) there.
+NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
 
 The first thing one should know about this environment is that there are actually [**two** 32-bit C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one (it is an easy setting to change in Project Options).
 
@@ -19,7 +19,7 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     > git clone https://github.com/tanzislam/cryptopals.git
     ```
 
-- While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](boostorg/optional@3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
+- While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
   * Fully clone the modular Boost repository from GitHub using these commands (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/boost/wiki/Getting-Started#installing-boost) using the following commands in Windows Command Prompt:
     ```
     > git clone https://github.com/boostorg/boost.git
@@ -31,7 +31,7 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
     NOTE: `bootstrap.bat` defaults to the `msvc` toolchain, which for me encountered problems with the working directory after sourcing in `vcvarsall.bat` and then failing to find some Boost source files. I found it easy to work around the issue by specifying the `gcc` toolchain (which I already have from MinGW-w64) for building the Boost.Build engine.
 
-  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we'll need [my patch](boostorg/type_traits#46):
+  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we'll need [my patch](https://github.com/boostorg/type_traits/pull/46):
     ```
     ...
     > pushd libs\type_traits
@@ -41,7 +41,7 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     > popd
     ```
 
-- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](google/googletest#1217) was declined by the Google Test maintainers, but  it is still available as follows:
+- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but  it is still available as follows:
     ```
     > git clone https://github.com/google/googletest.git
     > cd googletest
