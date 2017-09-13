@@ -108,6 +108,13 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
     ![](images/c++builder_enable_dynamic_rtl.png)
 
+- The test program should now start, but you may run into trouble with the debugger stopping the execution on any C++ exception being fired, even the ones that will be caught. To disable this behavior:
+  * Go to **Tools** menu and click **Options...**.
+  * In the dialog box, go to the **Debugger Options** -> **Embarcadero Debuggers** -> **Language Exceptions** page, and uncheck the **Notify on language exceptions** option.
+
+    ![](images/c++builder_disable_notify_on_language_exceptions.png)
+  * Click OK to save your change and close the dialog box.
+
 ### (Still to come) Linking in a Boost library
 
 ### (Still to come) Using the Hunspell library
