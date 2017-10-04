@@ -32,6 +32,8 @@ This does not mean an IDE cannot be used for development, but simply that some e
 - In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
 ![](images/vs2015_open_existing_gtest_project.png) ![](images/vs2015_add_googletest_projects.png)
 
+    **NOTE:** As of [commit 88269cd36](https://github.com/google/googletest/pull/1219) the Visual Studio projects of Google Test have been moved into a `2010` subdirectory inside `${GTEST_DIR}\googletest\msvc`. They also emit their outputs (`.lib` files) into peculiarly-named directories, so to find them at link-time your Challenge project will need the **Use Library Dependency Inputs** option enabled (this is done below when linking in the Hunspell library, as an example).
+
 - Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 
     ![](images/vs2015_add_references.png)
