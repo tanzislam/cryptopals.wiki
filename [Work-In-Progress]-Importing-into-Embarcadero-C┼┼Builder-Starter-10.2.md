@@ -9,7 +9,7 @@ Following the write-up about importing this project into Microsoft Visual Studio
 
 NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
 
-The first thing one should know about this environment is that there are actually [**two** 32-bit C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one (it is an easy setting to change in Project Options).
+The first thing one should know about this environment is that there are actually [**two** C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one (it is an easy setting to change in Project Options).
 
 Aside from this, our core dependencies Boost and Google Test used to support the Borland/CodeGear tools once upon a time, but have decided to drop official support at least several years ago. Whatever toolchain-specific logic I found was written with the old `bcc32.exe` toolchain in mind, and neither project seems to have officially reconsidered their position after the Clang-enhanced `bcc32c.exe` was released in 2016. So I decided it would be a fun exercise to try and re-port them to the modern C++Builder toolchain. The effort is still ongoing and this wiki page will be updated as it progresses.
 
@@ -66,6 +66,10 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
     ![](images/c++builder_enable_clang_based_compiler.png)
   * Click OK to save your changes and close the Properties dialog box.
+
+- Boost has a lot of workarounds for conformance issues in different C++ implementations. The C++Builder workarounds were prepared with an earlier release of `bcc32.exe` and are not needed with the Clang-based compiler. However, Boost's compiler/version-detection logic doesn't distinguish between the two compilers, so we need to [disable those version-specific workarounds by defining `BOOST_STRICT_CONFIG`](http://www.boost.org/doc/libs/1_65_1/libs/config/doc/html/index.html#boost_config.configuring_boost_for_your_platform.user_settable_options) in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms). Also consider defining `BOOST_ASSERT_CONFIG` to be safe.
+
+    ![](images/c++builder_define_boost_strict_config.png)
 
 - In the **Project Manager**, right-click **ProjectGroup1** and use the **Add Existing Project...** option to open the existing `gtest.cbproj` and `gtest_main.cbproj` project files under `${GTEST_DIR}\googletest\codegear` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone).
 
