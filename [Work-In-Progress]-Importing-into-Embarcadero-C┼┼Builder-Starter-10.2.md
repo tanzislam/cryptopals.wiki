@@ -71,6 +71,8 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
     ![](images/c++builder_define_boost_strict_config.png)
 
+- The standard library in C++Builder (from Dinkumware) seems to have a bug in checking whether the compiler has `constexpr` support, and ends up defining the `std::numeric_limits<T>::max()` function as not `constexpr`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-19239); in the meantime it can be worked around by defining `_HAS_CONSTEXPR` in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms) as above.
+
 - In the **Project Manager**, right-click **ProjectGroup1** and use the **Add Existing Project...** option to open the existing `gtest.cbproj` and `gtest_main.cbproj` project files under `${GTEST_DIR}\googletest\codegear` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone).
 
     ![](images/c++builder_open_existing_gtest_main_project.png)
