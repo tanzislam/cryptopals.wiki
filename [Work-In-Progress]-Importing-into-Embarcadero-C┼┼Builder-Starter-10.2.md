@@ -159,8 +159,10 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 
 - Enlist `hunspell.lib` as a dependency of `Project1.exe`.
 
+    ![](images/c++builder_add_hunspell_dependency.png)
 - Use the **Set active configuration** menu in the **Project Manager** to switch all projects in the solution to the same configuration (Debug or Release).
 
+    ![](images/c++builder_after_adding_hunspell_project.png)
 - Add this line to the `Project1PCH1.h` file under **Project1.exe**:
     ```cpp
     #pragma link "hunspell.lib"
