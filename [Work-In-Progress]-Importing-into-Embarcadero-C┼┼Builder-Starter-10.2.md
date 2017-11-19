@@ -1,15 +1,15 @@
 ### Quick Links:
 - [Getting started](#getting-started)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
+- [Using the Hunspell library](#still-to-come-using-the-hunspell-library)
 - [(Still to come) Linking in a Boost library](#still-to-come-linking-in-a-boost-library)
-- [(Still to come) Using the Hunspell library](#still-to-come-using-the-hunspell-library)
 - [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
 
-NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
+NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title of this page](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
 
-The first thing one should know about this environment is that there are actually [**two** C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one (it is an easy setting to change in Project Options).
+The first thing one should know about this environment is that there are actually [**two** C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one. It is an easy setting to change in Project Options.
 
 Aside from this, our core dependencies Boost and Google Test used to support the Borland/CodeGear tools once upon a time, but have decided to drop official support at least several years ago. Whatever toolchain-specific logic I found was written with the old `bcc32.exe` toolchain in mind, and neither project seems to have officially reconsidered their position after the Clang-enhanced `bcc32c.exe` was released in 2016. So I decided it would be a fun exercise to try and re-port them to the modern C++Builder toolchain. The effort is still ongoing and this wiki page will be updated as it progresses.
 
@@ -29,19 +29,19 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     > .\b2 headers
     ```
 
+    We will refer to this directory as `${BOOST_DIR}` from now on.
+
     NOTE: `bootstrap.bat` defaults to the `msvc` toolchain, which for me encountered problems with the working directory after sourcing in `vcvarsall.bat` and then failing to find some Boost source files. I found it easy to work around the issue by specifying the `gcc` toolchain (which I already have from MinGW-w64) for building the Boost.Build engine.
 
-  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we'll need [my patch](https://github.com/boostorg/type_traits/pull/46):
+  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we will need [my patch in the `develop` branch](https://github.com/boostorg/type_traits/pull/46):
     ```
     ...
     > pushd libs\type_traits
-    > git remote add tanzislam https://github.com/tanzislam/type_traits.git
-    > git fetch tanzislam
-    > git checkout tanzislam/fix_detail_namespace_for_borland
+    > git checkout develop
     > popd
     ```
 
-- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but  it is still available as follows:
+- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but it is still available as follows:
     ```
     > git clone https://github.com/google/googletest.git
     > cd googletest
@@ -49,6 +49,8 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     > git fetch tanzislam
     > git checkout tanzislam/port-to-borland
     ```
+
+    We will refer to this directory as `${GTEST_DIR}` from now on.
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
 - Create a new **Console Application** project, specifying one of the Challenge-specific source files as **project source** in the dialog. Also specify "None" for the **Target Framework**.
@@ -121,8 +123,56 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     ![](images/c++builder_disable_notify_on_language_exceptions.png)
   * Click OK to save your change and close the dialog box.
 
-### (Still to come) Linking in a Boost library
+### Using the Hunspell library
+The Hunspell library doesn't support C++Builder out-of-the-box. To build it we will need a few maneuvers:
 
-### (Still to come) Using the Hunspell library
+- Clone the Hunspell project and apply [my patch](https://github.com/hunspell/hunspell/pull/545) to avoid a compile error:
+    ```
+    > git clone https://github.com/hunspell/hunspell.git
+    > cd hunspell
+    > git remote add tanzislam https://github.com/tanzislam/hunspell.git
+    > git fetch tanzislam
+    > git checkout tanzislam/fix-clock_t-integral-type-assumption
+    ```
+
+    We will refer to this directory as `${HUNSPELL_DIR}` from now on.
+
+- The Hunspell codebase does not have any project files for C++Builder, so create one:
+  * In the **Project Manager**, right-click **ProjectGroup1** and go to **Add New Project...**. Choose **Static Library** in the dialog box.
+
+    ![](images/c++builder_new_static_library_project.png)
+  * Select the new **Project1.lib** in the **Project Manager**, wait a second, then click it a second time to rename it to **hunspell.lib**.
+  * Right-click it and go to **Add...**, select all the `.cxx` files in `${HUNSPELL_DIR}\src\hunspell` and click **Open** to include them into the project. (You may want to change the filter to **Any file (\*.\*)** and sort by the **Type** column to accomplish this effectively.)
+
+    ![](images/c++builder_hunspell_add_source_files.png)
+  * Save the new project in a new `codegear` directory inside the Hunspell repository root, as `hunspell.cbproj`.
+  * Right-click it and go to **Options...**. In the dialog box:
+    - Change the **Target** dropdown to "All Configurations - All Platforms".
+    - Go to the **C++ (Shared Options)** page and set **Include Path** to `..\src\hunspell\`, and both the **Final output directory** and the **Intermediate output** to `.\$(Platform)\$(Config)`.
+    - Go to the **C++ Compiler** page and disable the **Use 'classic' Borland compiler, 32-bit Windows platform only** option.
+    - Go to the **TLib** page and enable the **Link with Dynamic RTL, 32-bit Windows platform only** option.
+
+    ![](images/c++builder_hunspell_project_options.png)
+    - Click OK to save your changes and close the dialog box.
+
+- Change the active project back to **Project1.exe**.
+
+- Enlist `hunspell.lib` as a dependency of `Project1.exe`.
+
+- Use the **Set active configuration** menu in the **Project Manager** to switch all projects in the solution to the same configuration (Debug or Release).
+
+- Add this line to the `Project1PCH1.h` file under **Project1.exe**:
+    ```cpp
+    #pragma link "hunspell.lib"
+    ```
+
+- Right-click **Project1.exe** and go to **Options...**. In the dialog box:
+  * Change the **Target** dropdown to "All Configurations - All Platforms".
+  * In the **C++ (Shared Options)** page, enlist `${HUNSPELL_DIR}\src\hunspell` in the **Include path**, and enlist `${HUNSPELL_DIR}\codegear\$(Platform)\$(Config)` in the **Library path**.
+  * In the **Debugger** -> **Environment Block** page, under **User overrides** set up the environment variables `HUNSPELL_AFFIX_PATH` and `HUNSPELL_DICT_PATH` to point to the `en_US.aff` and `en_US.dic` files in your SCOWL download.
+
+    ![](images/c++builder_hunspell_dictionary_environment_variables.png)
+
+### (Still to come) Linking in a Boost library
 
 ### (Still to come) Using the Crypto++ library
