@@ -1,7 +1,7 @@
 ### Quick Links:
 - [Getting started](#getting-started)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
-- [Using the Hunspell library](#still-to-come-using-the-hunspell-library)
+- [Using the Hunspell library](#using-the-hunspell-library)
 - [(Still to come) Linking in a Boost library](#still-to-come-linking-in-a-boost-library)
 - [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
 
@@ -126,13 +126,9 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 ### Using the Hunspell library
 The Hunspell library doesn't support C++Builder out-of-the-box. To build it we will need a few maneuvers:
 
-- Clone the Hunspell project and apply [my patch](https://github.com/hunspell/hunspell/pull/545) to avoid a compile error:
+- Clone the Hunspell project:
     ```
     > git clone https://github.com/hunspell/hunspell.git
-    > cd hunspell
-    > git remote add tanzislam https://github.com/tanzislam/hunspell.git
-    > git fetch tanzislam
-    > git checkout tanzislam/fix-clock_t-integral-type-assumption
     ```
 
     We will refer to this directory as `${HUNSPELL_DIR}` from now on.
