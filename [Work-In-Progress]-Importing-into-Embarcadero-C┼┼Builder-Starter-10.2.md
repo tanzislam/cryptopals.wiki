@@ -1,3 +1,5 @@
+NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title of this page](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
+
 ### Quick Links:
 - [Getting started](#getting-started)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
@@ -6,8 +8,6 @@
 - [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
-
-NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in the title of this page](https://github.com/gollum/gollum/issues/764). It should really be two plus-signs (U+002B) there.
 
 The first thing one should know about this environment is that there are actually [**two** C++ compilers for 32-bit Windows](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Clang-enhanced_C%2B%2B_Compilers): the classic `bcc32.exe` (which completely lacks C++11 support) and the Clang-enhanced `bcc32c.exe`. We need the latter for this project, however, the C++ project template still defaults to the old one. It is an easy setting to change in Project Options.
 
