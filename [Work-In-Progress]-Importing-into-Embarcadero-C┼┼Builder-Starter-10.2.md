@@ -4,7 +4,7 @@ NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in
 - [Getting started](#getting-started)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
 - [Using the Hunspell library](#using-the-hunspell-library)
-- [(Still to come) Linking in a Boost library](#still-to-come-linking-in-a-boost-library)
+- [Linking in a Boost library](#linking-in-a-boost-library)
 - [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
@@ -20,13 +20,13 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     ```
 
 - While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
-  * Fully clone the modular Boost repository from GitHub using these commands (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/boost/wiki/Getting-Started#installing-boost) using the following commands in Windows Command Prompt:
+  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/boost/wiki/Getting-Started#installing-boost) using the following commands in Windows Command Prompt:
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
     > git submodule update --init --recursive
-    > .\bootstrap.bat gcc
-    > .\b2 headers
+    > bootstrap.bat gcc
+    > b2 headers
     ```
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
@@ -171,6 +171,29 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 
     ![](images/c++builder_hunspell_dictionary_environment_variables.png)
 
-### (Still to come) Linking in a Boost library
+### Linking in a Boost library
+- When compiling against Boost.System, the Windows SDK included with C++Builder encounters a compilation error because the `ntverp.h` header cannot find the `ntverp.ver` file for inclusion. The issue is worked around by creating a blank file of that name in `C:\Program Files (x86)\Embarcadero\Studio\19.0\include\windows\sdk` with administrative access.
+
+- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c`](http://www.boost.org/build/doc/html/bbv2/overview/configuration.html) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
+
+    ```
+    using borland : 7.30 : bcc32c.exe -DBOOST_STRICT_CONFIG -DBOOST_ASSERT_CONFIG ;
+    ```
+
+- Now build the Boost.System, Boost.DateTime, and Boost.Regex libraries with:
+    - the **borland-7.30** toolchain that we just registered
+    - the **versioned** layout
+    - single-threaded mode
+    - **shared** C++ runtime
+    - the **release** variant. (Also switch your project configuration in C++Builder to Release mode.)
+
+    ```
+    > b2 --layout=versioned toolset=borland-7.30 variant=release threading=single runtime-link=shared --with-system --with-date_time --with-regex
+    ```
+
+    ![](images/c++builder_build_boost_libraries.png)
+- Finally add `${BOOST_DIR}\stage\lib` to the library search path in C++Builder for all configurations and platforms.
+
+    ![](images/c++builder_add_boost_library_directory.png)
 
 ### (Still to come) Using the Crypto++ library
