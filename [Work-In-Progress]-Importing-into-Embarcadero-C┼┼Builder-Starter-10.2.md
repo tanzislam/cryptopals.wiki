@@ -53,7 +53,7 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     We will refer to this directory as `${GTEST_DIR}` from now on.
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
-- Create a new **Console Application** project, specifying one of the Challenge-specific source files as **project source** in the dialog. Also specify "None" for the **Target Framework**.
+- Create a new **Console Application** project, specifying one of the Challenge-specific source files as **project source** in the dialog. Also specify "None" for **Target Framework**, and enable the **Multi Threaded** option.
 
     ![](images/c++builder_new_console_project.png) ![](images/c++builder_new_console_application.png)
 
@@ -74,6 +74,8 @@ Aside from this, our core dependencies Boost and Google Test used to support the
     ![](images/c++builder_define_boost_strict_config.png)
 
 - The standard library in C++Builder (from Dinkumware) seems to have a bug in checking whether the compiler has `constexpr` support, and ends up defining the `std::numeric_limits<T>::max()` function as not `constexpr`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-19239); in the meantime it can be worked around by defining `_HAS_CONSTEXPR` in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms) as above.
+
+- Boost.SmartPtr has its own compiler-specific implementations of the C++11 `<atomic>` header, as a workaround for bugs in early implementations. Unfortunately, the compiler-detection logic (in `<boost/smart_ptr/detail/sp_counted_base.hpp>` and `sp_has_sync.hpp`) does not know about `bcc32c.exe`, and ends up choosing the overrides for Clang -- which encounters some compilation errors because C++Builder uses a different standard library implementation (Dinkumware instead of libc++). If this happens, the override-selection logic needs to be suppressed by defining `BOOST_SP_USE_STD_ATOMIC` in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms) as above.
 
 - In the **Project Manager**, right-click **ProjectGroup1** and use the **Add Existing Project...** option to open the existing `gtest.cbproj` and `gtest_main.cbproj` project files under `${GTEST_DIR}\googletest\codegear` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone).
 
@@ -174,21 +176,21 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 ### Linking in a Boost library
 - When compiling against Boost.System, the Windows SDK included with C++Builder encounters a compilation error because the `ntverp.h` header cannot find the `ntverp.ver` file for inclusion. The issue is worked around by creating a blank file of that name in `C:\Program Files (x86)\Embarcadero\Studio\19.0\include\windows\sdk` with administrative access.
 
-- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c`](http://www.boost.org/build/doc/html/bbv2/overview/configuration.html) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
+- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32.exe` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c.exe`](http://www.boost.org/build/doc/html/bbv2/overview/configuration.html) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
 
     ```
-    using borland : 7.30 : bcc32c.exe -DBOOST_STRICT_CONFIG -DBOOST_ASSERT_CONFIG ;
+    using borland : 7.30 : bcc32c.exe -DBOOST_STRICT_CONFIG -DBOOST_ASSERT_CONFIG -DBOOST_SP_USE_STD_ATOMIC ;
     ```
 
 - Now build the Boost.System, Boost.DateTime, and Boost.Regex libraries with:
     - the **borland-7.30** toolchain that we just registered
     - the **versioned** layout
-    - single-threaded mode
+    - multi-threaded mode
     - **shared** C++ runtime
-    - the **release** variant. (Also switch your project configuration in C++Builder to Release mode.)
+    - the **release** variant
 
     ```
-    > b2 --layout=versioned toolset=borland-7.30 variant=release threading=single runtime-link=shared --with-system --with-date_time --with-regex
+    > b2 --layout=versioned toolset=borland-7.30 variant=release threading=multi runtime-link=shared --with-system --with-date_time --with-regex
     ```
 
     ![](images/c++builder_build_boost_libraries.png)
