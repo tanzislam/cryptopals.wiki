@@ -226,7 +226,7 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
     * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse-simd.cpp`.
 
     ![](images/c++builder_add_cryptopp_conditional_defines.png)
-  * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**. Also change the **Instruction set, 32-bit Windows platform only** option to **Pentium Pro**.
+  * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**.
   * In the **C++ Linker** page, ensure that **Link with Dynamic RTL, 32-bit Windows platform only** is checked.
   * In the **Build Order** page, rearrange `cryptlib.cpp`, `cpu.cpp` and `integer.cpp` to the top of the list, in that sequence. (This follows from the advice on initialization order in the `Readme.txt` file.)
 
