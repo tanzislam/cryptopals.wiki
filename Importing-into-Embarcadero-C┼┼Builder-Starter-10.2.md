@@ -230,7 +230,7 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
   * Change the **Target** dropdown to "All configurations - All platforms".
   * In the **C++ (Shared Options)** page, ensure that both the **Include Path** and the **Library Path** are blank, and that both the **Final output directory** and the **Intermediate output** are set to `.\$(Platform)\$(Config)`. Also enlist the following in **Conditional defines**:
     * `CRYPTOPP_NO_CXX11`, since some corner-case features (e.g. [alignment](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Alignas)) of the C++11 Standard are not implemented in `bcc32c.exe`.
-    * `CRYPTOPP_DISABLE_SSSE3`, since this Clang-based toolchain does not provide the [`<tmmintrin.h>` header](https://stackoverflow.com/a/11228864/1433768) needed for SSE3 intrinsics.
+    * `CRYPTOPP_DISABLE_SSSE3`, since this Clang-based toolchain does not provide the [`<tmmintrin.h>` header](https://stackoverflow.com/a/11228864/1433768) needed for SSSE3 intrinsics.
     * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse-simd.cpp`.
 
     ![](images/c++builder_add_cryptopp_conditional_defines.png)
