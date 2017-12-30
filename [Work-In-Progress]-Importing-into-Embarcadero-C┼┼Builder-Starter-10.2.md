@@ -5,7 +5,7 @@ NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
-- [(Still to come) Using the Crypto++ library](#still-to-come-using-the-crypto-library)
+- [Using the Crypto++ library](#using-the-crypto-library)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
 
@@ -139,7 +139,7 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
   * In the **Project Manager**, right-click **ProjectGroup1** and go to **Add New Project...**. Choose **Static Library** in the dialog box.
 
     ![](images/c++builder_new_static_library_project.png)
-  * Select the new **Project1.lib** in the **Project Manager**, wait a second, then click it a second time to rename it to **hunspell.lib**.
+  * Select the new **Project1.lib** in the **Project Manager**, wait a second, then click it a second time to rename it to `hunspell.lib`.
   * Right-click it and go to **Add...**, select all the `.cxx` files in `${HUNSPELL_DIR}\src\hunspell` and click **Open** to include them into the project. (You may want to change the filter to **Any file (\*.\*)** and sort by the **Type** column to accomplish this effectively.)
 
     ![](images/c++builder_hunspell_add_source_files.png)
@@ -198,4 +198,64 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 
     ![](images/c++builder_add_boost_library_directory.png)
 
-### (Still to come) Using the Crypto++ library
+### Using the Crypto++ library
+Similar to Hunspell, the Crypto++ library doesn't support building with C++Builder by default. We'll create our own project to mimic the actions taken by the `GNUmakefile` for the static library build.
+
+- Clone the `cryptopp` project somewhere in your filesystem:
+    ```
+    > git clone https://github.com/weidai11/cryptopp.git
+    ```
+
+    We will refer to this location as `${CRYPTOPP_DIR}` from now on.
+
+- The project currently has a compilation issue with C++Builder whereby the `log()` function (from C) is not present in the global namespace of the C++ environment. I've submitted [a patch](https://github.com/weidai11/cryptopp/pull/552) to fix this; until it is accepted you'll need to download it:
+    ```
+    ...
+    > cd cryptopp
+    > git remote add tanzislam https://github.com/tanzislam/cryptopp.git
+    > git fetch tanzislam
+    > git checkout tanzislam/fix-cppbuilder-log-issue520
+    ```
+
+- Right-click **ProjectGroup1** and click **Add New Project...**, and choose **Static Library** in the popup.
+
+- Right-click and rename the newly-created project to `cryptopp.lib`.
+
+- Right-click it again and use **Save As...** to save it inside `${CRYPTOPP_DIR}` as `cryptopp.cbproj`.
+
+- Right-click **cryptopp.lib** and choose **Add...**. In the popup, select all the `.cpp` files in `${CRYPTOPP_DIR}` that are neither listed in the `TESTSRCS` variable nor filtered out in the `SRCS` expression inside the `GNUmakefile`.
+
+    ![](images/c++builder_cryptopp_add_source_files.png)
+- Right-click **cryptopp.lib** and go to **Options...**. In the dialog box:
+  * Change the **Target** dropdown to "All configurations - All platforms".
+  * In the **C++ (Shared Options)** page, ensure that both the **Include Path** and the **Library Path** are blank, and that both the **Final output directory** and the **Intermediate output** are set to `.\$(Platform)\$(Config)`. Also enlist the following in **Conditional defines**:
+    * `CRYPTOPP_NO_CXX11`, since some corner-case features (e.g. [alignment](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Alignas)) of the C++11 Standard are not implemented in `bcc32c.exe`.
+    * `CRYPTOPP_DISABLE_SSSE3`, since this Clang-based toolchain does not provide the [`<tmmintrin.h>` header](https://stackoverflow.com/a/11228864/1433768) needed for SSE3 intrinsics.
+    * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse-simd.cpp`.
+
+    ![](images/c++builder_add_cryptopp_conditional_defines.png)
+  * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**.
+  * In the **C++ Linker** page, ensure that **Link with Dynamic RTL, 32-bit Windows platform only** is checked.
+  * In the **Build Order** page, rearrange `cryptlib.cpp`, `cpu.cpp` and `integer.cpp` to the top of the list, in that sequence. (This follows from the advice on initialization order in the `Readme.txt` file.)
+
+    ![](images/c++builder_cryptopp_project_options.png)
+  * Click **OK** to close the dialog box.
+
+- Right-click your Challenge-specific project (**Project1.exe**) and choose **Activate** to set it as the main project.
+
+- Right-click **Project1.exe** again and go to **Dependencies...**. Enable `cryptopp.lib` as a dependency, then click OK.
+
+    ![](images/c++builder_add_cryptopp_dependency.png)
+- Right-click **Project1.exe** again and go to **Options...**. In the dialog box:
+  * Change the **Target** dropdown to "All configurations - All platforms".
+  * In the **C++ (Shared Options)** page, enlist `${CRYPTOPP_DIR}` in the **Include path**, and enlist `${CRYPTOPP_DIR}\$(Platform)\$(Config)` in the **Library path**.
+
+    ![](images/c++builder_add_cryptopp_library_path.png)
+  * Click **OK** to close the dialog box.
+
+- Add this line to **Project1PCH1.h**:
+    ```cpp
+    #pragma link "cryptopp.lib"
+    ```
+
+- Use the **Set active configuration** dropdown in the **Project Manager** to ensure that all projects in the project group are set to the same configuration.
