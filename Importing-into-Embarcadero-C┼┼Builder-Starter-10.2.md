@@ -6,6 +6,7 @@ NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the Crypto++ library](#using-the-crypto-library)
+- [You're done!](#youre-done)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter/free-download). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
 
@@ -208,15 +209,6 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
 
     We will refer to this location as `${CRYPTOPP_DIR}` from now on.
 
-- The project currently has a compilation issue with C++Builder whereby the `log()` function (from C) is not present in the global namespace of the C++ environment. I've submitted [a patch](https://github.com/weidai11/cryptopp/pull/552) to fix this; until it is accepted you'll need to download it:
-    ```
-    ...
-    > cd cryptopp
-    > git remote add tanzislam https://github.com/tanzislam/cryptopp.git
-    > git fetch tanzislam
-    > git checkout tanzislam/fix-cppbuilder-log-issue520
-    ```
-
 - Right-click **ProjectGroup1** and click **Add New Project...**, and choose **Static Library** in the popup.
 
 - Right-click and rename the newly-created project to `cryptopp.lib`.
@@ -234,7 +226,7 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
     * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse-simd.cpp`.
 
     ![](images/c++builder_add_cryptopp_conditional_defines.png)
-  * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**.
+  * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**. Also change the **Instruction set, 32-bit Windows platform only** option to **Pentium Pro**.
   * In the **C++ Linker** page, ensure that **Link with Dynamic RTL, 32-bit Windows platform only** is checked.
   * In the **Build Order** page, rearrange `cryptlib.cpp`, `cpu.cpp` and `integer.cpp` to the top of the list, in that sequence. (This follows from the advice on initialization order in the `Readme.txt` file.)
 
@@ -259,3 +251,8 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
     ```
 
 - Use the **Set active configuration** dropdown in the **Project Manager** to ensure that all projects in the project group are set to the same configuration.
+
+### You're done!
+That should be all the configuration required, and the programs should run now.
+
+![](images/c++builder_debugging.png)
