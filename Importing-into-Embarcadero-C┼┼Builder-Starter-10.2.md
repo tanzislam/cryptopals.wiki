@@ -255,4 +255,4 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
 ### You're done!
 That should be all the configuration required, and the programs should run now.
 
-![](images/c++builder_debugging.png)
+![](images/c++builder_building.png) ![](images/c++builder_debugging.png)
