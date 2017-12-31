@@ -142,6 +142,8 @@ If the Challenge needs to link in the Crypto++ library, do the following:
 - In some cases the `cryptlib` project will fail to build with some unresolved external symbols (`_MASM_RRA_GenerateBlock` and `_MASM_RSA_GenerateBlock`), resulting in [LNK2001 errors](https://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k(LNK2001)&rd=true). This problem seems to be caused by the `rdrand.cpp` translation unit, and it can be worked around by excluding that file from the "Debug" and "Release" build configurations.
 ![](images/vs2015_exclude_rdrand_cpp_from_build_configuration.png)
 
+- If you try to run the output program on an earlier version of Windows (e.g. Windows 7) compared to the version of the Windows SDK that it was built against (e.g. v8.1), then you may encounter [a load-time error due to recent functions not being available on your platform](https://github.com/weidai11/cryptopp/issues/178). You should define the `_WIN32_WINNT` preprocessor symbol to [an appropriate documented value](https://msdn.microsoft.com/en-us/library/windows/desktop/aa383745(v=vs.85).aspx) in **Configuration Properties -> C/C++ -> Preprocessor** for all build configurations.
+
 ### You're done!
 That's it, you should be up and running now!
 
