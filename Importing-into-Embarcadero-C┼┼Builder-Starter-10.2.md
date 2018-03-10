@@ -147,7 +147,7 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
   * Save the new project in a new `codegear` directory inside the Hunspell repository root, as `hunspell.cbproj`.
   * Right-click it and go to **Options...**. In the dialog box:
     - Change the **Target** dropdown to "All Configurations - All Platforms".
-    - Go to the **C++ (Shared Options)** page and set **Include Path** to `..\src\hunspell\`, and both the **Final output directory** and the **Intermediate output** to `.\$(Platform)\$(Config)`.
+    - Go to the **C++ (Shared Options)** page and set **Include Path** to `..\src\hunspell\`, and both the **Final output directory** and the **Intermediate output** to `.\$(Platform)\$(Config)`. Also in **Conditional Defines** add `HUNSPELL_STATIC` to force the compilation to assume that we are building a static library. (This may be necessary if the Autotools-based build system has already been invoked, in which case you would otherwise find some symbols not being exported from the static library.)
     - Go to the **C++ Compiler** page and disable the **Use 'classic' Borland compiler, 32-bit Windows platform only** option.
     - Go to the **TLib** page and enable the **Link with Dynamic RTL, 32-bit Windows platform only** option.
 
