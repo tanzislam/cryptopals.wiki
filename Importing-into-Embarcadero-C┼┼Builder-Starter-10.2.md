@@ -177,7 +177,7 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 ### Linking in a Boost library
 - When compiling against Boost.System, the Windows SDK included with C++Builder encounters a compilation error because the `ntverp.h` header cannot find the `ntverp.ver` file for inclusion. The issue is worked around by creating a blank file of that name in `C:\Program Files (x86)\Embarcadero\Studio\19.0\include\windows\sdk` with administrative access.
 
-- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32.exe` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c.exe`](http://www.boost.org/build/doc/html/bbv2/overview/configuration.html) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
+- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32.exe` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
 
     ```
     using borland : 7.30 : bcc32c.exe -DBOOST_STRICT_CONFIG -DBOOST_ASSERT_CONFIG -DBOOST_SP_USE_STD_ATOMIC ;
