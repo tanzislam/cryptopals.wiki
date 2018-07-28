@@ -80,7 +80,7 @@ If the Challenge needs to link in a Boost library, do the following:
       **NOTE:** As of writing, if you are using Visual Studio 2017 then you need to also specify the version of the toolchain like **msvc-14.1**. Refer to [Support VS2017](https://github.com/boostorg/build/issues/157) for updates on the fix.
 
     - the **versioned** layout
-    - multi-threaded mode
+    - **multi**-threaded mode
     - **static** C++ runtime
     - the **debug** or **release** variant according to your current Visual Studio project configuration
 
