@@ -1,0 +1,95 @@
+### Quick Links:
+- [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-11.3-for-x86)
+- [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
+
+So ... on to yet another C++ development platform. This time it is [**Oracle Developer Studio 12.6**](https://www.oracle.com/developerstudio), the workhorse C/C++ and Fortran toolchain for Oracle's [Solaris](https://www.oracle.com/solaris) operating system. It comes with a [NetBeans](https://netbeans.org/)-based IDE that can used for local development on the server, or remote development from a Windows PC. Originally produced by Sun Microsystems until their 2009-2010 acquisition by Oracle, the toolchain has withstood the test of time under [multiple product names](https://en.wikipedia.org/wiki/Oracle_Developer_Studio#History) and currently offers C++14 support for both x86 (running Linux or Solaris) and SPARC (running Solaris) architectures.
+
+I, of course, can afford only the former type of computer for personal use 🙂 so will be covering only that here. Solaris on SPARC should not be materially different, though. I am using the OSs inside virtual machines under hypervisors like Microsoft Hyper-V and VMWare Workstation, although directly installing in a dual-boot configuration is another (more adventurous) possibility.
+
+A few things to keep in mind about this toolchain:
+
+  - It ships with [several implementations of the C++ standard library](https://docs.oracle.com/cd/E77782_01/html/E77789/bkakb.html), mostly for historical reasons:
+    - RogueWave Standard C++ Library v2 (`libCstd`). (When this is used, the `<iostreams>` functionality can optionally be swapped for a [pre-Standard, 1986-era `<iostreams.h>`](https://docs.oracle.com/cd/E77782_01/html/E77789/bkaki.html) for really legacy code.)
+    - STLport v4.5.3 (`stlport4`)
+    - Apache `stdcxx` v4
+    - GCC v5.4 `libstdc++`
+
+    Only the last one can be used for modern C++ code like ours. It needs one setting to be changed from the default project template.
+
+  - The compiler seems to be fairly memory-hungry with large files. I've encountered some strange errors (`>> Assertion:   (../lnk/symdescr.cc, line 96)`) when trying to compile `gtest-all.cc` under the IDE in a virtual machine with 2 GB of RAM.
+
+### Getting started on Solaris 11.3 for x86
+
+A basic installation of Solaris 11.3 from the ["x86 Live Media" DVD download](http://www.oracle.com/technetwork/server-storage/solaris11/downloads) went like a breeze in a Hyper-V VM, except that I had to change to a "Legacy Network Adapter" to get Internet connectivity. Microsoft does not provide [Hyper-V Guest Services](https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/about/supported-guest-os) for Solaris, unfortunately.
+
+For the toolchain, the recommended installation procedure is via the package manager (Image Packaging System), although a few prerequisite steps are detailed in the [Installation Guide](https://docs.oracle.com/cd/E77782_01/html/E77785/gozkm.html#scrolltoc), namely:
+
+ - Install the `sunpro-incorporation` and `developer-studio-utilities` packages.
+ - [Register](https://pkg-register.oracle.com) to get access to the `solarisstudio` publisher, and then download and install the certificate and key into the package manager.
+
+At this point I managed to install up to the command-line C++ compiler package (`developerstudio-126/c++`), but not the entire IDE. That required [disabling a restriction on installing Python 3.4 (`runtime/python-34`)](https://stackoverflow.com/a/48255310/1433768) beforehand, as it was needed by the debugger package (`developerstudio-126/dbx`):
+
+```
+$ sudo pkg change-facet facet.version-lock.runtime/python-34=false
+```
+
+The toolchain installation then went fine, but did not adjust the `PATH` and `MANPATH` to locate the toolchain executables and manuals. So I wrote a quick souce-able shell script to do so:
+
+```sh
+export PATH=$PATH:/opt/developerstudio12.6/bin
+export MANPATH=$MANPATH:/opt/developerstudio12.6/man
+```
+
+We'll also need up-to-date versions of Git (`developer/versioning/git`) and GNU Make (`developer/build/gnu-make`). They were also restricted by the `userland-incorporation` by default, so we need to disable those restrictions in order to install them:
+
+```
+$ sudo pkg change-facet facet.version-lock.developer/versioning/git=false
+$ sudo pkg change-facet facet.version-lock.developer/build/gnu-make=false
+```
+
+To install any version of Git higher than v1.7.9 required me to also disable the version-lock restrictions on OpenSSL (`library/security/openssl`) and Perl v5.12 (`runtime/perl-512`):
+
+```
+$ sudo pkg change-facet facet.version-lock.library/security/openssl=false
+$ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
+```
+
+### Building a simple Challenge solution (with Boost headers and Google Test)
+
+- In a Terminal, source in the script created earlier so that the toolchain is located in the `PATH`.
+
+- Clone the modular Boost repo (including submodules) and set up the headers:
+    ```
+    $ git clone https://github.com/boostorg/boost.git
+    $ cd boost
+    $ git submodule update --init --recursive
+    $ ./bootstrap.sh -with-toolset=sun
+    $ ./b2 headers
+    ```
+
+    We will refer to this directory as `${BOOST_DIR}` from now on.
+
+- Download the Google Test repo. We'll refer to the directory as `${GTEST_DIR}` from now on.
+    ```
+    $ git clone https://github.com/google/googletest.git
+    ```
+
+- Open `devstudio` in the Terminal to launch the IDE.
+
+- Create a new **C/C++/Fortran Static Library** project called `gtest` inside a new `devstudio` subdirectory inside `${GTEST_DIR}/googletest`.
+
+    ![](images/devstudio_new_googletest_project.png) ![](images/devstudio_new_project_for_googletest_details.png)
+
+- In the **Projects** pane, right-click **Source Files** and click **Add Existing Item ...**. Navigate to `${GTEST_DIR}/googletest/src` and choose all `.cc` files except `gtest-all.cc` and `gtest_main.cc` for inclusion into the project, then click **Select**.
+
+    ![](images/devstudio_googletest_add_source_files.png) ![](images/devstudio_projects_pane_gtest.png)
+
+- Right-click the **gtest** project name and click **Properties**. In the dialog box, change the **Configuration** at the top to **\<All Configurations\>**, then go into the **Build** -> **C++ Compiler** page and:
+
+  - Enlist `${GTEST_DIR}/googletest/include` and `${GTEST_DIR}/googletest` in **Include Directories**.
+  - Change **C++ Standard** to **C++11**. (This enables the `libstdc++` standard library implementation.)
+  - Change **Multithreading Level** to **Safe**.
+
+    ![](images/devstudio_gtest_configuration.png)
+
+    Click **OK** to save changes and close the popup.
