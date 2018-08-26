@@ -16,7 +16,7 @@ A few things to keep in mind about this toolchain:
 
     Only the last one can be used for modern C++ code like ours. It needs one setting to be changed from the default project template.
 
-  - The compiler seems to be fairly memory-hungry with large files. I've encountered some strange errors (`>> Assertion:   (../lnk/symdescr.cc, line 96)`) when trying to compile `gtest-all.cc` under the IDE in a virtual machine with 2 GB of RAM.
+  - The compiler seems to be fairly memory-hungry with large files. I've encountered some out-of-memory errors during compilation, with error trace like: `"<null>", line 809201 : Trouble writing; probably out of temporary file space`. I managed to work around this issue by following the advice in [this StackExchange answer](https://unix.stackexchange.com/a/459146/107554), i.e. to set `TMPDIR` to the much-larger `/var/tmp` filesystem.
 
 ### Getting started on Solaris 11.3 for x86
 
@@ -93,3 +93,11 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     ![](images/devstudio_gtest_configuration.png)
 
     Click **OK** to save changes and close the popup.
+
+At this point the `googletest` project should normally build fine. However, due to a bug in the compiler [reported here](https://community.oracle.com/thread/4106985), the compilation of `gtest.cc` fails with this error:
+
+     >> Assertion:   (../lnk/symdescr.cc, line 96)
+        while processing ../../src/gtest.cc at line 0.
+    *** Error code 2
+
+Right now there is no known workaround in the free version of the compiler, so this is a blocker.
