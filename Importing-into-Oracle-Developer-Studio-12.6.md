@@ -45,6 +45,7 @@ The toolchain installation then went fine, but did not adjust the `PATH` and `MA
 ```sh
 export PATH=$PATH:/opt/developerstudio12.6/bin
 export MANPATH=$MANPATH:/opt/developerstudio12.6/man
+export TMPDIR=/var/tmp
 ```
 
 We'll also need up-to-date versions of Git (`developer/versioning/git`) and GNU Make (`developer/build/gnu-make`). They were also restricted by the `userland-incorporation` by default, so we need to disable those restrictions in order to install them:
