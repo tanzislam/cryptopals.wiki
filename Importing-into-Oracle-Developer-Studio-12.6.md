@@ -1,6 +1,13 @@
 ### Quick Links:
 - [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-11.3-for-x86)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
+  - [Prepare Boost headers](#prepare-boost-headers)
+  - [Prepare the Google Test projects](#prepare-the-google-test-projects)
+  - [Prepare the Challenge-specific project](#prepare-the-challenge-specific-project)
+- (TBD) Using the Hunspell library
+- (TBD) Linking in a Boost library
+- (TBD) Using the Crypto++ library
+- (TBD) You're done!
 
 So ... on to yet another C++ development platform. This time it is [**Oracle Developer Studio 12.6**](https://www.oracle.com/developerstudio), the workhorse C/C++ and Fortran toolchain for Oracle's [Solaris](https://www.oracle.com/solaris) operating system. It comes with a [NetBeans](https://netbeans.org/)-based IDE that can used for local development on the server, or remote development from a Windows PC. Originally produced by Sun Microsystems until their 2009-2010 acquisition by Oracle, the toolchain has withstood the test of time under [multiple product names](https://en.wikipedia.org/wiki/Oracle_Developer_Studio#History) and currently offers C++14 support for both x86 (running Linux or Solaris) and SPARC (running Solaris) architectures.
 
@@ -56,6 +63,8 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
 
+#### Prepare Boost headers
+
 - In a Terminal, source in the script created earlier so that the toolchain is located in the `PATH`.
 
 - Clone the modular Boost repo (including submodules) and set up the headers:
@@ -68,6 +77,8 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     ```
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
+
+#### Prepare the Google Test projects
 
 - Download the Google Test repo. We'll refer to the directory as `${GTEST_DIR}` from now on.
     ```
@@ -101,3 +112,36 @@ At this point the `googletest` project should normally build fine. However, due 
     *** Error code 2
 
 Right now there is no known workaround in the free version of the compiler, so this is a blocker.
+
+- Create another new **C/C++/Fortran Static Library** project called `gtest_main` inside `${GTEST_DIR}/googletest/devstudio`.
+
+    ![](images/devstudio_new_project_for_gtest_main.png)
+
+- Enlist `${GTEST_DIR}/googletest/src/gtest_main.cpp` under **Source Files** of **gtest_main**. Also configure **gtest_main** similarly to **gtest**.
+
+    ![](images/devstudio_projects_pane_gtest_main.png)
+
+#### Prepare the Challenge-specific project
+
+- Create a new **C/C++/Fortran Application** project in the Challenge-specific subdirectory, and clear the **Create Main File** option.
+
+    ![](images/devstudio_new_challenge_project.png) ![](images/devstudio_new_project_for_challenge_details.png)
+
+- Enlist the source files from the `SRCS=` list in the Challenge-specific `GNUmakefile` under **Source Files** of the new project. Optionally also enlist the needed headers under **Header Files** for a better code-editing experience.
+
+    ![](images/devstudio_projects_pane_challenge.png)
+
+- Configure the **Build** -> **C++ Compiler** page of this Challenge-specific project in a similar manner to **gtest** and **gtest_main** above. For the **Include Directories**, enlist:
+
+  - the Challenge-specific subdirectory
+  - `${GTEST_DIR}/googletest/include`
+  - `${BOOST_DIR}`
+  - any directory listed in the `VPATH=` list in the Challenge-specific `GNUmakefile`
+
+    ![](images/devstudio_challenge_project_include_directories.png)
+
+- Go to the **Build** -> **Linker** page of this Challenge-specific project, and then select either **Debug** or **Release** configuration at the top. Then go into the **Libraries** setting and the dialog box click the **Add Project** button to enlist the `gtest_main` and `gtest` project files (with the same configuration as currently selected).
+
+    ![](images/devstudio_challenge_project_libraries.png)
+
+    Click **OK** to confirm the list in the dialog for the current configuration. In the outer **Project Properties** dialog, click **Apply** to save the current configuration, then change to the other configuration at the top, then re-enter the **Libraries** setting and re-enlist **gtest** and **gtest_main** projects for this other configuration. Finally click **OK** to save the settings.
