@@ -118,6 +118,7 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     $ git remote add tanzislam https://github.com/tanzislam/googletest.git
     $ git fetch tanzislam
     $ git checkout tanzislam/workaround-oracle-devstudio-126-compiler-bug
+    $ git merge master
     ```
 
 - Create another new **C/C++/Fortran Static Library** project called `gtest_main` inside `${GTEST_DIR}/googletest/devstudio`.
