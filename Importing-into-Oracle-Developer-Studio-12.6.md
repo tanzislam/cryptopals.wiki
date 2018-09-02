@@ -27,7 +27,7 @@ A few things to keep in mind about this toolchain:
 
 ### Getting started on Solaris 11.3 for x86
 
-A basic installation of Solaris 11.3 from the ["x86 Live Media" DVD download](http://www.oracle.com/technetwork/server-storage/solaris11/downloads) went like a breeze in a Hyper-V VM, except that I had to change to a "Legacy Network Adapter" to get Internet connectivity. Microsoft does not provide [Hyper-V Guest Services](https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/about/supported-guest-os) for Solaris, unfortunately.
+A basic installation of Solaris 11.3 from the ["x86 Live Media" DVD download](http://www.oracle.com/technetwork/server-storage/solaris11/downloads) went like a breeze in a Hyper-V VM (2 CPU cores + 3.5 GB RAM), except that I had to change to a "Legacy Network Adapter" to get Internet connectivity. Microsoft does not provide [Hyper-V Guest Services](https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/about/supported-guest-os) for Solaris, unfortunately.
 
 For the toolchain, the recommended installation procedure is via the package manager (Image Packaging System), although a few prerequisite steps are detailed in the [Installation Guide](https://docs.oracle.com/cd/E77782_01/html/E77785/gozkm.html#scrolltoc), namely:
 
@@ -86,7 +86,7 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     $ git clone https://github.com/google/googletest.git
     ```
 
-- Open `devstudio` in the Terminal to launch the IDE.
+- Source in the script above to set up the environment variables, and then run `devstudio` in the Terminal to launch the IDE.
 
 - Create a new **C/C++/Fortran Static Library** project called `gtest` inside a new `devstudio` subdirectory inside `${GTEST_DIR}/googletest`.
 
@@ -106,13 +106,19 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
 
     Click **OK** to save changes and close the popup.
 
-At this point the `googletest` project should normally build fine. However, due to a bug in the compiler [reported here](https://community.oracle.com/thread/4106985), the compilation of `gtest.cc` fails with this error:
+- At this point the `googletest` project should normally build fine. However, due to a bug in the compiler [reported here](https://community.oracle.com/thread/4106985), the compilation of `gtest.cc` fails with this error:
 
      >> Assertion:   (../lnk/symdescr.cc, line 96)
         while processing ../../src/gtest.cc at line 0.
     *** Error code 2
 
-Right now there is no known workaround in the free version of the compiler, so this is a blocker.
+    After some experimentation I managed to work around this issue only by removing the `static` specifier from the `testing::internal::ParseStringFlag()` function template. I have raised a [pull request](https://github.com/google/googletest/pull/1800) with this. Until that is accepted, you'll need to use my branch:
+
+    ```
+    $ git remote add tanzislam https://github.com/tanzislam/googletest.git
+    $ git fetch tanzislam
+    $ git checkout tanzislam/workaround-oracle-devstudio-126-compiler-bug
+    ```
 
 - Create another new **C/C++/Fortran Static Library** project called `gtest_main` inside `${GTEST_DIR}/googletest/devstudio`.
 
