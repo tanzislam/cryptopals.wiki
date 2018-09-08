@@ -4,7 +4,7 @@
   - [Prepare Boost headers](#prepare-boost-headers)
   - [Prepare the Google Test projects](#prepare-the-google-test-projects)
   - [Prepare the Challenge-specific project](#prepare-the-challenge-specific-project)
-- (TBD) Using the Hunspell library
+- [Using the Hunspell library](#using-the-hunspell-library)
 - (TBD) Linking in a Boost library
 - (TBD) Using the Crypto++ library
 - (TBD) You're done!
@@ -153,3 +153,48 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     ![](images/devstudio_challenge_project_libraries.png)
 
     Click **OK** to confirm the list in the dialog for the current configuration. In the outer **Project Properties** dialog, click **Apply** to save the current configuration, then change to the other configuration at the top, then re-enter the **Libraries** setting and re-enlist **gtest** and **gtest_main** projects for this other configuration. Finally click **OK** to save the settings.
+
+### Using the Hunspell library
+
+- Download the Hunspell repo. We'll refer to it as `${HUSNPELL_DIR}`.
+    ```
+    $ git clone https://github.com/hunspell/hunspell.git
+    ```
+
+- Inside the IDE, create a new **C/C++/Fortran Static Library** project called `hunspell` inside a new `devstudio` subdirectory inside `${HUNSPELL_DIR}`.
+
+    ![](images/devstudio_hunspell_create_project_directory.png) ![](images/devstudio_hunspell_new_project_details.png)
+
+- Expand the **hunspell** project, right-click **Source Files** and click **Add Existing Item...**. In the popup, select all the `.cxx` files inside `${HUNSPELL_DIR}/src/hunspell` (use the **Files of Type:** filter to facilitate this) and click the **Select** button.
+
+    ![](images/devstudio_hunspell_add_source_files.png)
+
+- Configure this **hunspell** project similarly to **gtest** above, with this exception: enlist `${HUNSPELL_DIR}/src/hunspell` in the **Include Directories**.
+
+    ![](images/devstudio_hunspell_project_properties.png)
+
+- Now to use the **hunspell** project from the Challenge-specific projct, do the following in the properties:
+
+  - In the **Build** -> **C++ Compiler** page, choose **All Configurations** and then add `${HUNSPELL}/src/hunspell` in the **Include Directories**.
+
+    ![](images/devstudio_add_hunspell_in_include_directories.png)
+
+  - Go to the **Build** -> **Linker** page and first click **Apply** to save the changes so far. Then choose the **Debug** configuration, click **Libraries** and enlist the `${HUNSPELL_DIR}/devstudio/hunspell` project in **Debug** configuration in the popup.
+
+    ![](images/devstudio_add_hunspell_project_as_dependency.png)
+
+    Click **OK** to close the **Libraries** popup, then click **Apply** to save the configuration so far, and then repeat with the **Release** configuration.
+
+  - Download the SCOWL pacakge from the URL in the `prepare_deps` script (located in the root directory of the Cryptopals project) to a fresh directory. I've encountered problems with the system-installed version of `wget`, so you might prefer using `curl` instead:
+    ```
+    $ mkdir scowl
+    $ cd scowl
+    $ url='https://downloads.sourceforge.net/project/wordlist/speller/...'
+    $ curl --location --output hunspell-en_US.zip
+    $ unzip -o -d hunspell hunspell-en_US.zip
+    $ rm hunspell-en_US.zip
+    ```
+
+    Then go to the **Run** page of the configuration dialog and set up the `HUNSPELL_AFFIX_PATH` and `HUNSPELL_DICT_PATH` environment variables to point to the downloaded files.
+
+    ![](images/devstudio_hunspell_scowl_env_vars.png)
