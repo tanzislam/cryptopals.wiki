@@ -112,7 +112,7 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
             while processing ../../src/gtest.cc at line 0.
         *** Error code 2
 
-    After some experimentation I managed to work around this issue only by removing the `static` specifier from the `testing::internal::ParseStringFlag()` function template. I have raised a [pull request](https://github.com/google/googletest/pull/1800) with this. Until that is accepted, you'll need to use my branch:
+    After some experimentation I managed to work around this issue only by removing the `static` specifier from the `testing::internal::ParseStringFlag()` function template. I have raised a [pull request](https://github.com/google/googletest/pull/1800) with this. Since that was declined, you'll need to use my branch:
 
     ```
     $ git remote add tanzislam https://github.com/tanzislam/googletest.git
