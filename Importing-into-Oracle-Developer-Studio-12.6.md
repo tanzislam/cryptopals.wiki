@@ -5,7 +5,7 @@
   - [Prepare the Google Test projects](#prepare-the-google-test-projects)
   - [Prepare the Challenge-specific project](#prepare-the-challenge-specific-project)
 - [Using the Hunspell library](#using-the-hunspell-library)
-- (TBD) Linking in a Boost library
+- [Linking in a Boost library](#linking-in-a-boost-library)
 - (TBD) Using the Crypto++ library
 - (TBD) You're done!
 
@@ -198,3 +198,30 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     Then go to the **Run** page of the configuration dialog and set up the `HUNSPELL_AFFIX_PATH` and `HUNSPELL_DICT_PATH` environment variables to point to the downloaded files.
 
     ![](images/devstudio_hunspell_scowl_env_vars.png)
+
+### Linking in a Boost library
+
+- When compiling against Boost.Asio on Solaris, the compiler settings so far will cause a compilation failure:
+    
+        "../../../../boost/boost/asio/detail/impl/socket_ops.ipp", line 1057: Error: msg_flags is not a member of msghdr.
+
+    This is because on Solaris the `msg_flags` member exists [only in the libxnet interface and not the libsocket interface](https://docs.oracle.com/cd/E86824_01/html/E54772/socket-3head.html). Boost.Asio's own tests set [a couple of preprocessor flags](https://github.com/boostorg/asio/blob/develop/test/Jamfile.v2#L34-L37) to fix this problem, so you'll need to do the same.
+
+    ![](images/devstudio_boost_asio_compiler_flags.png)
+
+- Build the required libraries using Boost Build, using the `cxxflags` option to force the compiler into C++11 mode [as hinted in the Getting Started guide](https://www.boost.org/doc/libs/1_68_0/more/getting_started/unix-variants.html#identify-your-toolset):
+    ```
+    $ ./b2 toolset=sun threading=multi variant=debug cxxflags=-std=c++11 --with-system --with-chrono
+    ```
+
+    ![](images/devstudio_boost_build_libraries.png)
+
+- In the **Build** -> **Linker** property page of the Challenge-specific project:
+
+  - Change to **All Configurations** and enlist `${BOOST_DIR}/stage/lib` in the **Additional Library Directories**.
+
+  - Click **Apply** to save the changes so far, then change to the **Debug** configuration and open the **Libraries** setting. Use the **Add Library...** button to enlist `${BOOST_DIR}/stage/lib/libboost_system.a` and `${BOOST_DIR}/stage/lib/libboost_chrono.a`, and use the **Add Standard Library...** button to enlist **Sockets and Network Services Library**.
+
+    ![](images/devstudio_boost_use_libraries.png)
+
+    Click **OK** to close the popup, then click **Apply** to save the configuration so far, then change to the **Release** configuration and repeat.
