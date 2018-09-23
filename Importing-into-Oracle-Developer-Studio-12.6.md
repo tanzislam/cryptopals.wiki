@@ -1,13 +1,13 @@
 ### Quick Links:
-- [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-11.3-for-x86)
+- [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-113-for-x86)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
   - [Prepare Boost headers](#prepare-boost-headers)
   - [Prepare the Google Test projects](#prepare-the-google-test-projects)
   - [Prepare the Challenge-specific project](#prepare-the-challenge-specific-project)
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
-- (TBD) Using the Crypto++ library
-- (TBD) You're done!
+- [Using the Crypto++ library](#using-the-crypto++-library)
+- [You're done!](#you're-done)
 
 So ... on to yet another C++ development platform. This time it is [**Oracle Developer Studio 12.6**](https://www.oracle.com/developerstudio), the workhorse C/C++ and Fortran toolchain for Oracle's [Solaris](https://www.oracle.com/solaris) operating system. It comes with a [NetBeans](https://netbeans.org/)-based IDE that can used for local development on the server, or remote development from a Windows PC. Originally produced by Sun Microsystems until their 2009-2010 acquisition by Oracle, the toolchain has withstood the test of time under [multiple product names](https://en.wikipedia.org/wiki/Oracle_Developer_Studio#History) and currently offers C++14 support for both x86 (running Linux or Solaris) and SPARC (running Solaris) architectures.
 
@@ -23,7 +23,7 @@ A few things to keep in mind about this toolchain:
 
     Only the last one can be used for modern C++ code like ours. It needs one setting to be changed from the default project template.
 
-  - The compiler seems to be fairly memory-hungry with large files. I've encountered some out-of-memory errors during compilation, with error trace like: `"<null>", line 809201 : Trouble writing; probably out of temporary file space`. I managed to work around this issue by following the advice in [this StackExchange answer](https://unix.stackexchange.com/a/459146/107554), i.e. to set `TMPDIR` to the much-larger `/var/tmp` filesystem.
+  - The compiler seems to be fairly memory-hungry with large files. I've encountered some out-of-memory errors during compilation of Google Test, with error traces like: `"<null>", line 809201 : Trouble writing; probably out of temporary file space`. I managed to work around this issue by following the advice in [this StackExchange answer](https://unix.stackexchange.com/a/459146/107554), i.e. to set `TMPDIR` to the much-larger `/var/tmp` filesystem. Even then, my initial VM setting of 3.5 GB RAM wasn't enough to compile Crypto++; I had to raise it to 4 GB.
 
 ### Getting started on Solaris 11.3 for x86
 
@@ -61,6 +61,10 @@ To install any version of Git higher than v1.7.9 required me to also disable the
 $ sudo pkg change-facet facet.version-lock.library/security/openssl=false
 $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
 ```
+
+Finally, consider installing the [EditorConfig plugin for NetBeans](https://github.com/welovecoding/editorconfig-netbeans). This will help setting up some common settings like line length, end-of-line character, spaces for indentation, and so on.
+
+![](images/devstudio_editorconfig_plugin.png)
 
 ### Building a simple Challenge solution (with Boost headers and Google Test)
 
@@ -211,7 +215,7 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
 
 - Build the required libraries using Boost Build, using the `cxxflags` option to force the compiler into C++11 mode [as hinted in the Getting Started guide](https://www.boost.org/doc/libs/1_68_0/more/getting_started/unix-variants.html#identify-your-toolset):
     ```
-    $ ./b2 toolset=sun threading=multi variant=debug cxxflags=-std=c++11 --with-system --with-chrono
+    $ ./b2 toolset=sun threading=multi variant=debug link=static cxxflags=-std=c++11 --with-system --with-chrono
     ```
 
     ![](images/devstudio_boost_build_libraries.png)
@@ -225,3 +229,43 @@ $ sudo pkg change-facet facet.version-lock.runtime/perl-512=false
     ![](images/devstudio_boost_use_libraries.png)
 
     Click **OK** to close the popup, then click **Apply** to save the configuration so far, then change to the **Release** configuration and repeat.
+
+**OUTSTANDING ISSUE:** I haven't managed to get the `boost::asio::ip::tcp::iostream` class download the data files from the Cryptopals website. (Reading from the stream is failing to receive any bytes and setting badbit.) Those tests are currently failing.
+
+### Using the Crypto++ library
+
+- Download the Crypto++ repo; we'll call the target location `${CRYPTOPP_DIR}` from now on.
+    ```
+    $ git clone https://github.com/weidai11/cryptopp.git
+    ```
+
+- Inside the IDE, create a new **C/C++/Fortran Static Library** project called `cryptopp` inside a new `devstudio` subdirectory inside `${CRYPTOPP_DIR}`.
+
+- Expand the **cryptopp** project, right-click **Source Files** and click **Add Existing Item...**. In the popup, select all the `.cpp` files inside `${CRYPTOPP_DIR}` that are neither listed in the `TESTSRCS` variable nor filtered out in the `SRCS` expression inside the `GNUmakefile`.
+
+- Configure this **cryptopp** project similarly to **gtest** above, with these differences:
+  - Enlist `${CRYPTOPP_DIR}` in the **Include Directories**.
+  - Add `-xarch=aes` to the **Additional Options**, in order to avoid compilation errors like:
+
+        "../../aria-simd.cpp", line 144: ube: error: _mm_shuffle_epi8 intrinsic requires at least -xarch=ssse3.
+        "../../blake2-simd.cpp", line 351: ube: error: _mm_blend_epi16 intrinsic requires at least -xarch=sse4_1.
+        "../../crc-simd.cpp", line 148: ube: error: _mm_crc32_u8 intrinsic requires at least -xarch=sse4_2.
+        "../../rijndael-simd.cpp", line 607: ube: error: _mm_aeskeygenassist_si128 intrinsic requires at least -xarch=aes.
+
+    ![](images/devstudio_cryptopp_project_properties.png)
+
+- Now to use the **cryptopp** project from the Challenge-specific projct, do the following in the properties:
+
+    - In the **Build** -> **C++ Compiler** page, choose **All Configurations** and then add `${CRYPTOPP}` in the **Include Directories**.
+
+        ![](images/devstudio_add_cryptopp_in_include_directories.png)
+
+    - In the **Build** -> **Linker** page, add the `${CRYPTOPP_DIR}/devstudio/cryptopp` project in the **Libraries** setting popup for each configuration.
+
+        ![](images/devstudio_add_cryptopp_project_as_dependency.png)
+
+- You may need to allocate at least 4 GB of RAM to the virtual machine for compiling Crypto++.
+
+### You're done!
+
+![](images/devstudio_building_and_running.png)
