@@ -6,8 +6,8 @@
   - [Prepare the Challenge-specific project](#prepare-the-challenge-specific-project)
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
-- [Using the Crypto++ library](#using-the-crypto++-library)
-- [You're done!](#you're-done)
+- [Using the Crypto++ library](#using-the-crypto-library)
+- [You're done!](#youre-done)
 
 So ... on to yet another C++ development platform. This time it is [**Oracle Developer Studio 12.6**](https://www.oracle.com/developerstudio), the workhorse C/C++ and Fortran toolchain for Oracle's [Solaris](https://www.oracle.com/solaris) operating system. It comes with a [NetBeans](https://netbeans.org/)-based IDE that can used for local development on the server, or remote development from a Windows PC. Originally produced by Sun Microsystems until their 2009-2010 acquisition by Oracle, the toolchain has withstood the test of time under [multiple product names](https://en.wikipedia.org/wiki/Oracle_Developer_Studio#History) and currently offers C++14 support for both x86 (running Linux or Solaris) and SPARC (running Solaris) architectures.
 
