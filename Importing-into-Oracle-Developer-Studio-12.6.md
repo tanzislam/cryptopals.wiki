@@ -16,7 +16,7 @@ I, of course, can afford only the former type of computer for personal use ☺, 
 A few things to keep in mind about this toolchain:
 
   - It ships with [several implementations of the C++ standard library](https://docs.oracle.com/cd/E77782_01/html/E77789/bkakb.html), mostly for historical reasons:
-    - RogueWave Standard C++ Library v2 (`libCstd`). (When this is used, the `<iostreams>` functionality can optionally be swapped for a [pre-Standard, 1986-era `<iostreams.h>`](https://docs.oracle.com/cd/E77782_01/html/E77789/bkaki.html) for really legacy code.)
+    - RogueWave Standard C++ Library v2 (`libCstd`). (When this is used, the `<iostream>` functionality can optionally be swapped for a [pre-Standard, 1986-era `<iostream.h>`](https://docs.oracle.com/cd/E77782_01/html/E77789/bkaki.html) for really legacy code.)
     - STLport v4.5.3 (`stlport4`)
     - Apache `stdcxx` v4
     - GCC v5.4 `libstdc++`
