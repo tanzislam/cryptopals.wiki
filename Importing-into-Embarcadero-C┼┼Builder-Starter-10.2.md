@@ -76,6 +76,8 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
 - The standard library in C++Builder (from Dinkumware) seems to have a bug in checking whether the compiler has `constexpr` support, and ends up defining the `std::numeric_limits<T>::max()` function as not `constexpr`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-19239); in the meantime it can be worked around by defining `_HAS_CONSTEXPR` in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms) as above.
 
+  **UPDATE:** This has been fixed in C++Builder 10.3.
+
 - Boost.SmartPtr has its own compiler-specific implementations of the C++11 `<atomic>` header, as a workaround for bugs in early implementations. Unfortunately, the compiler-detection logic (in `<boost/smart_ptr/detail/sp_counted_base.hpp>` and `sp_has_sync.hpp`) does not know about `bcc32c.exe`, and ends up choosing the overrides for Clang -- which encounters some compilation errors because C++Builder uses a different standard library implementation (Dinkumware instead of libc++). If this happens, the override-selection logic needs to be suppressed by defining `BOOST_SP_USE_STD_ATOMIC` in **C++ (Shared Options)** -> **Conditional defines** (for all configurations and platforms) as above.
 
 - In the **Project Manager**, right-click **ProjectGroup1** and use the **Add Existing Project...** option to open the existing `gtest.cbproj` and `gtest_main.cbproj` project files under `${GTEST_DIR}\googletest\codegear` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone).
@@ -223,9 +225,10 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
   * In the **C++ (Shared Options)** page, ensure that both the **Include Path** and the **Library Path** are blank, and that both the **Final output directory** and the **Intermediate output** are set to `.\$(Platform)\$(Config)`. Also enlist the following in **Conditional defines**:
     * `CRYPTOPP_NO_CXX11`, since some corner-case features (e.g. [alignment](http://docwiki.embarcadero.com/RADStudio/Tokyo/en/Alignas)) of the C++11 Standard are not implemented in `bcc32c.exe`.
     * `CRYPTOPP_DISABLE_SSSE3`, since this Clang-based toolchain does not provide the [`<tmmintrin.h>` header](https://stackoverflow.com/a/11228864/1433768) needed for SSSE3 intrinsics.
-    * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse-simd.cpp`.
+    * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse_simd.cpp`.
 
     ![](images/c++builder_add_cryptopp_conditional_defines.png)
+      - **UPDATE:** In C++Builder 10.3 the Clang frontend has been updated to have [this patch](http://lists.llvm.org/pipermail/cfe-commits/Week-of-Mon-20160530/160340.html), but not the Intel intrinsics headers inside the bundled Windows SDK. This leads to compilation errors due to missing symbols in `<xmmintrin.h>`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-22883). Right now there is no workaround for C++Builder v10.3; you have to use C++Builder v10.2.3 instead.
   * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**.
   * In the **C++ Linker** page, ensure that **Link with Dynamic RTL, 32-bit Windows platform only** is checked.
   * In the **Build Order** page, rearrange `cryptlib.cpp`, `cpu.cpp` and `integer.cpp` to the top of the list, in that sequence. (This follows from the advice on initialization order in the `Readme.txt` file.)
