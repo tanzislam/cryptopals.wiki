@@ -227,8 +227,9 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
     * `CRYPTOPP_DISABLE_SSSE3`, since this Clang-based toolchain does not provide the [`<tmmintrin.h>` header](https://stackoverflow.com/a/11228864/1433768) needed for SSSE3 intrinsics.
     * `__SSE2__`, `__SSE__`, and `__MMX__`. These are needed for enabling SSE2 intrinsics needed by `sse_simd.cpp`.
 
-    ![](images/c++builder_add_cryptopp_conditional_defines.png)
-      - **UPDATE:** In C++Builder 10.3 the Clang frontend has been updated to have [this patch](http://lists.llvm.org/pipermail/cfe-commits/Week-of-Mon-20160530/160340.html), but not the Intel intrinsics headers inside the bundled Windows SDK. This leads to compilation errors due to missing symbols in `<xmmintrin.h>`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-22883). Right now there is no workaround for C++Builder v10.3; you have to use C++Builder v10.2.3 instead.
+        ![](images/c++builder_add_cryptopp_conditional_defines.png)
+
+      - **UPDATE:** In C++Builder 10.3 the Clang frontend has been updated to have [this patch](http://lists.llvm.org/pipermail/cfe-commits/Week-of-Mon-20160530/160340.html), but the Intel intrinsics headers inside the bundled Windows SDK were not updated. This leads to errors due to retired compiler builtins used in `<xmmintrin.h>`. [I have reported this to Embarcadero](https://quality.embarcadero.com/browse/RSP-22883), but to work around it for now you will need [this patch](https://github.com/weidai11/cryptopp/pull/759) and have to define `CRYPTOPP_DISABLE_ASM` (in both **cryptopp.lib** and your Challenge-specific project) instead of `__SSE2__`/`__SSE__`/`__MMX__` above.
   * In the **C++ Compiler** page, uncheck **Use 'classic' Borland compiler, 32-bit Windows platform only**.
   * In the **C++ Linker** page, ensure that **Link with Dynamic RTL, 32-bit Windows platform only** is checked.
   * In the **Build Order** page, rearrange `cryptlib.cpp`, `cpu.cpp` and `integer.cpp` to the top of the list, in that sequence. (This follows from the advice on initialization order in the `Readme.txt` file.)
