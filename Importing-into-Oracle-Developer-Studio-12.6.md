@@ -256,7 +256,7 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 - Now to use the **cryptopp** project from the Challenge-specific projct, do the following in the properties:
 
-    - In the **Build** -> **C++ Compiler** page, choose **All Configurations** and then add `${CRYPTOPP}` in the **Include Directories**.
+    - In the **Build** -> **C++ Compiler** page, choose **All Configurations** and then add `${CRYPTOPP_DIR}` in the **Include Directories**.
 
         ![](images/devstudio_add_cryptopp_in_include_directories.png)
 
