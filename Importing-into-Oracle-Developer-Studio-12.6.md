@@ -29,6 +29,8 @@ A few things to keep in mind about this toolchain:
 
 A basic installation of Solaris 11.3 from the ["x86 Live Media" DVD download](http://www.oracle.com/technetwork/server-storage/solaris11/downloads) went like a breeze in a Hyper-V VM (2 CPU cores + 3.5 GB RAM), except that I had to change to a "Legacy Network Adapter" to get Internet connectivity. Microsoft does not provide [Hyper-V Guest Services](https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/about/supported-guest-os) for Solaris, unfortunately.
 
+**NOTE:** Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Internet connectivity due to the [removal of the `dnet` DEC 21140 Ethernet NIC driver](https://www.oracle.com/technetwork/systems/end-of-notices/eonsolaris11-392732.html#11.4), which Hyper-V emulates. I haven't found a way to make it work.
+
 For the toolchain, the recommended installation procedure is via the package manager (Image Packaging System), although a few prerequisite steps are detailed in the [Installation Guide](https://docs.oracle.com/cd/E77782_01/html/E77785/gozkm.html#scrolltoc), namely:
 
  - Install the `sunpro-incorporation` and `developer-studio-utilities` packages.
