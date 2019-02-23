@@ -34,7 +34,7 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
 
-    NOTE: `bootstrap.bat` defaults to the `msvc` toolchain, which for me encountered problems with the working directory after sourcing in `vcvarsall.bat` and then failing to find some Boost source files. I found it easy to work around the issue by specifying the `gcc` toolchain (which I already have from MinGW-w64) for building the Boost.Build engine.
+    NOTE: `bootstrap.bat` defaults to the `msvc` toolchain, which for me encountered problems with the working directory after sourcing in `vcvarsall.bat` and then failing to find some Boost source files. Also, the use of the `borland` toolchain has some bugs that I'm fixing in a [patch](https://github.com/boostorg/build/pull/398). For now, an easy workaround for these issues is to specify the `gcc` toolchain (which I already have from MinGW-w64) for building the Boost.Build engine.
 
   * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we will need [my patch in the `develop` branch](https://github.com/boostorg/type_traits/pull/46):
     ```
