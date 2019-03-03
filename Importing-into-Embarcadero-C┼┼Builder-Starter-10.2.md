@@ -14,6 +14,8 @@ The first thing one should know about this environment is that there are actuall
 
 Aside from this, our core dependencies Boost and Google Test used to support the Borland/CodeGear tools once upon a time, but have decided to drop official support at least several years ago. Whatever toolchain-specific logic I found was written with the old `bcc32.exe` toolchain in mind, and neither project seems to have officially reconsidered their position after the Clang-enhanced `bcc32c.exe` was released in 2016. So I decided it would be a fun exercise to try and re-port them to the modern C++Builder toolchain.
 
+There is a final usability note to keep in mind: the code editor allows the cursor to travel anywhere in the line, [even beyond the end](https://stackoverflow.com/questions/17977490/how-do-i-disable-cursor-beyond-end-of-line). The cursor also does not line-wrap backwards. There is no way to disable this behavior, and it is apparently a signature feature of the RAD Studio IDE and so is here to stay.
+
 **WARNING:** The default installation of this toolchain enlists some of its own `bin` directories at the beginning of the system `PATH`. This prioritizes some of its own Unix-like utilities -- `grep.exe`, `touch.exe` and `make.exe` -- that have some non-standard behavior (e.g. emitting banner text in stdout, or `grep.exe` emitting a filename of `STDIN` in stdout when input is piped in to it), which can break our GCC-based build in the default Windows Command Prompt. To avoid this you'll need to move these extra directories to the end of the system `PATH` setting.
 
 ### Getting started
