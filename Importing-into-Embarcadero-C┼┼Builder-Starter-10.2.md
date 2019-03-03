@@ -36,14 +36,6 @@ There is a final usability note to keep in mind: the code editor allows the curs
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
 
-  * Due to lack of maintenance, some Boost headers may have bugs in the Borland-specific code paths. I am fixing them as I find them and raising pull requests, but for the time being we will need [my patch in the `develop` branch](https://github.com/boostorg/type_traits/pull/46):
-    ```
-    ...
-    > pushd libs\type_traits
-    > git checkout develop
-    > popd
-    ```
-
 - Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but it is still available as follows:
     ```
     > git clone https://github.com/google/googletest.git
