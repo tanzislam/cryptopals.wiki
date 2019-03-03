@@ -150,6 +150,12 @@ If the Challenge needs to link in the Crypto++ library, do the following:
 
     ![](images/vs2015_exclude_rdrand_cpp_from_build_configuration.png)
 
+- In some other cases (especially in x64 mode) the project will encounter more
+unresolved symbols (`Baseline_Add`, `Baseline_Sub`, etc.). These are caused by a bug in the project file, where the x64-specific `.asm` files are assembled into a subdirectory that is registered as a relative pathname, which can't later be found when the Challenge-specific project tries to find it from another working directory. It can be fixed by:
+    - Prepend `$(ProjectDir)` to the **Output Directory** and **Intermediate Directory** settings in `cryptlib` project properties for all configurations. Doing this makes them absolute paths.
+    - In the **Custom Build Tool** page, set the **Add Outputs to Item Type** option to **Object**, again for all configurations. This is needed because of our "Use Library Dependency Inputs" setting in the Challenge-specific project, so that the generated `.obj` files are reconsidered when building the application.
+    - In the **Solution Explorer**, right-click `adhoc.cpp.proto` (under the **Miscellaneous** filter) and go to its **Properties**. In the **General** page, enable the **Excluded from Build** option for all configurations. This is needed because the output of the Custom Build of this file is a generated `.cpp` file that seems to be empty, and it causes confusion if it is identified as an Object file as above.
+
 - If you try to run the output program on an earlier version of Windows (e.g. Windows 7) compared to the version of the Windows SDK that it was built against (e.g. v8.1), then you may encounter [a load-time error due to recent functions not being available on your platform](https://github.com/weidai11/cryptopp/issues/178). You should define the `_WIN32_WINNT` preprocessor symbol to [an appropriate documented value](https://msdn.microsoft.com/en-us/library/windows/desktop/aa383745(v=vs.85).aspx) in **Configuration Properties -> C/C++ -> Preprocessor** for all build configurations.
 
 ### You're done!
