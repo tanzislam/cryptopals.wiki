@@ -1,5 +1,7 @@
 ### Quick Links:
 - [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-113-for-x86)
+  - [Getting networking in Solaris 11.4 to work in Hyper-V](#getting-networking-in-solaris-114-to-work-in-hyper-v)
+  - [Installing the toolchain](#installing-the-toolchain)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
   - [Prepare Boost headers](#prepare-boost-headers)
   - [Prepare the Google Test projects](#prepare-the-google-test-projects)
@@ -29,7 +31,35 @@ A few things to keep in mind about this toolchain:
 
 A basic installation of Solaris 11.3 from the ["x86 Live Media" DVD download](http://www.oracle.com/technetwork/server-storage/solaris11/downloads) went like a breeze in a Hyper-V VM (2 CPU cores + 3.5 GB RAM), except that I had to change to a "Legacy Network Adapter" to get Internet connectivity. Microsoft does not provide [Hyper-V Guest Services](https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/about/supported-guest-os) for Solaris, unfortunately.
 
-**NOTE:** Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Internet connectivity due to the [removal of the `dnet` DEC 21140 Ethernet NIC driver](https://www.oracle.com/technetwork/systems/end-of-notices/eonsolaris11-392732.html#11.4), which Hyper-V emulates. I haven't found a way to make it work.
+#### Getting networking in Solaris 11.4 to work in Hyper-V
+
+Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Internet connectivity due to the [removal of the `dnet` driver for the DEC/Intel 21140 Ethernet NIC](https://www.oracle.com/technetwork/systems/end-of-notices/eonsolaris11-392732.html#11.4), which [Hyper-V emulates](https://docs.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/plan-hyper-v-networking-in-windows-server#switch-and-network-adapter-choices). To make it work I had to do the following (after completing installation from the "x86 Text Installer" download):
+ - Copy over the `/kernel/drv/amd64/dnet` driver file from my Solaris 11.3 VM (ISO image still available for download [here](http://download.oracle.com/otn/solaris/11_3/sol-11_3-live-x86.iso)).
+   - I had to copy out this file via SFTP from my Windows 10 host.
+   - Then I made an ISO image with [`genisoimage`](https://manpages.debian.org/man/1/genisoimage) in Windows Subsystem for Linux. (I initially tried with [ISO Recorder](isorecorder.alexfeinman.com) but Solaris was unable to mount it.)
+   - Finally I mounted the ISO into the Solaris 11.4 VM and `cp`-ed it from there.
+ - [Install the `dnet` driver](https://docs.oracle.com/cd/E53394_01/html/E54850/loading-85890.html#scrolltoc) using the same parameters that the [OpenIndiana `dnet` package manifest](http://pkg.openindiana.org/hipster/manifest/0/driver%2Fnetwork%2Fplatform%400.5.11%2C5.11-2018.0.0.18153%3A20190401T015103Z) uses (and ignore the "driver signature verification failure" warning):
+
+    ```
+    $ sudo add_drv -m '* 0666 root sys','dnet 0666 root sys' \
+                   -i '"pci1011,14" "pci1011,19" "pci1011,2" "pci1011,9" "pci10b8,2001" "pci1109,1400" "pci1109,2400" "pci2646,1"' \
+                   dnet
+    ```
+
+ - Ensure that the VM is using the "Default Switch" of the Legacy Network Adapter in Hyper-V settings.
+ - Enable the basic networking services and reboot:
+
+    ```
+    $ sudo svcadm enable svc:/network/install:default
+    $ sudo svcadm clear svc:/network/install:default
+    $ sudo svcadm enable svc:/network/dhcp/client:default
+    $ sudo svcadm enable svc:/network/dns/client:default
+    $ sudo shutdown -y -g 3 -r
+    ```
+
+Now Internet-facing commands like `sudo pkg update && sudo pkg install solaris-desktop` should work.
+
+#### Installing the toolchain
 
 For the toolchain, the recommended installation procedure is via the package manager (Image Packaging System), although a few prerequisite steps are detailed in the [Installation Guide](https://docs.oracle.com/cd/E77782_01/html/E77785/gozkm.html#scrolltoc), namely:
 
