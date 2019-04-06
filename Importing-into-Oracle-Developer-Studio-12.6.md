@@ -66,7 +66,7 @@ For the toolchain, the recommended installation procedure is via the package man
  - Install the `sunpro-incorporation` and `developer-studio-utilities` packages.
  - [Register](https://pkg-register.oracle.com) to get access to the `solarisstudio` publisher, and then download and install the certificate and key into the package manager.
 
-At this point I managed to install up to the command-line C++ compiler package (`developerstudio-126/c++`), but not the entire IDE. That required [disabling a restriction on installing Python 3.4 (`runtime/python-34`)](https://stackoverflow.com/a/48255310/1433768) beforehand, as it was needed by the debugger package (`developerstudio-126/dbx`):
+On Solaris 11.3, at this point I managed to install up to the command-line C++ compiler package (`developerstudio-126/c++`), but not the entire IDE. That required [disabling a restriction on installing Python 3.4 (`runtime/python-34`)](https://stackoverflow.com/a/48255310/1433768) beforehand, as it was needed by the debugger package (`developerstudio-126/dbx`):
 
 ```
 $ sudo pkg change-facet facet.version-lock.runtime/python-34=false
@@ -80,14 +80,14 @@ export MANPATH=$MANPATH:/opt/developerstudio12.6/man
 export TMPDIR=/var/tmp
 ```
 
-We'll also need up-to-date versions of Git (`developer/versioning/git`) and GNU Make (`developer/build/gnu-make`). They were also restricted by the `userland-incorporation` by default, so we need to disable those restrictions in order to install them:
+We'll also need up-to-date versions of Git (`developer/versioning/git`) and -- on Solaris 11.3 -- GNU Make (`developer/build/gnu-make`). They were also restricted by the `userland-incorporation` by default, so we need to disable those restrictions in order to install them:
 
 ```
 $ sudo pkg change-facet facet.version-lock.developer/versioning/git=false
 $ sudo pkg change-facet facet.version-lock.developer/build/gnu-make=false
 ```
 
-To install any version of Git higher than v1.7.9 required me to also disable the version-lock restrictions on OpenSSL (`library/security/openssl`) and Perl v5.12 (`runtime/perl-512`):
+On Solaris 11.3, to install any version of Git higher than v1.7.9 required me to also disable the version-lock restrictions on OpenSSL (`library/security/openssl`) and Perl v5.12 (`runtime/perl-512`):
 
 ```
 $ sudo pkg change-facet facet.version-lock.library/security/openssl=false
@@ -237,13 +237,15 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 ### Linking in a Boost library
 
-- When compiling against Boost.Asio on Solaris, the compiler settings so far will cause a compilation failure:
+- When compiling against Boost.Asio on Solaris 11.3, the compiler settings so far will cause a compilation failure:
     
         "../../../../boost/boost/asio/detail/impl/socket_ops.ipp", line 1057: Error: msg_flags is not a member of msghdr.
 
-    This is because on Solaris the `msg_flags` member exists [only in the libxnet interface and not the libsocket interface](https://docs.oracle.com/cd/E86824_01/html/E54772/socket-3head.html). Boost.Asio's own tests set [a couple of preprocessor flags](https://github.com/boostorg/asio/blob/develop/test/Jamfile.v2#L34-L37) to fix this problem, so you'll need to do the same.
+    This is because on Solaris 11.3 the `msg_flags` member exists [only in the libxnet interface and not the libsocket interface](https://docs.oracle.com/cd/E86824_01/html/E54772/socket-3head.html). Boost.Asio's own tests set [a couple of preprocessor flags](https://github.com/boostorg/asio/blob/develop/test/Jamfile.v2#L34-L37) to fix this problem, so you'll need to do the same.
 
     ![](images/devstudio_boost_asio_compiler_flags.png)
+
+    **NOTE:** On Solaris 11.4 this problem has been fixed by [guarding the libsocket interface under the `__USE_SUNOS_SOCKETS__` flag](https://docs.oracle.com/cd/E88353_01/html/E37842/socket-3head.html#scrolltoc).
 
 - Build the required libraries using Boost Build, using the `cxxflags` option to force the compiler into C++11 mode [as hinted in the Getting Started guide](https://www.boost.org/doc/libs/1_68_0/more/getting_started/unix-variants.html#identify-your-toolset):
     ```
@@ -256,13 +258,13 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
   - Change to **All Configurations** and enlist `${BOOST_DIR}/stage/lib` in the **Additional Library Directories**.
 
-  - Click **Apply** to save the changes so far, then change to the **Debug** configuration and open the **Libraries** setting. Use the **Add Library...** button to enlist `${BOOST_DIR}/stage/lib/libboost_system.a` and `${BOOST_DIR}/stage/lib/libboost_chrono.a`, and use the **Add Standard Library...** button to enlist **Sockets and Network Services Library**.
+  - Click **Apply** to save the changes so far, then change to the **Debug** configuration and open the **Libraries** setting. Use the **Add Library...** button to enlist `${BOOST_DIR}/stage/lib/libboost_system.a` and `${BOOST_DIR}/stage/lib/libboost_chrono.a`, and -- on Solaris 11.3 -- use the **Add Standard Library...** button to enlist **Sockets and Network Services Library**.
 
     ![](images/devstudio_boost_use_libraries.png)
 
     Click **OK** to close the popup, then click **Apply** to save the configuration so far, then change to the **Release** configuration and repeat.
 
-**OUTSTANDING ISSUE:** I haven't managed to get the `boost::asio::ip::tcp::iostream` class download the data files from the Cryptopals website. (Reading from the stream is failing to receive any bytes and setting badbit.) Those tests are currently failing.
+**OUTSTANDING ISSUE:** On Solaris 11.3, I haven't managed to get the `boost::asio::ip::tcp::iostream` class download the data files from the Cryptopals website. (Reading from the stream is failing to receive any bytes and setting `badbit`.) Those tests are currently failing. This problem does not happen on Solaris 11.4.
 
 ### Using the Crypto++ library
 
