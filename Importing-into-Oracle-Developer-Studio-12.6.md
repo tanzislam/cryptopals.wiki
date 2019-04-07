@@ -279,12 +279,13 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 - Configure this **cryptopp** project similarly to **gtest** above, with these differences:
   - Enlist `${CRYPTOPP_DIR}` in the **Include Directories**.
-  - Add `-xarch=aes` to the **Additional Options**, in order to avoid compilation errors like:
+  - Add `-xarch=avx2` to the **Additional Options**, in order to avoid compilation errors like:
 
         "../../aria-simd.cpp", line 144: ube: error: _mm_shuffle_epi8 intrinsic requires at least -xarch=ssse3.
         "../../blake2-simd.cpp", line 351: ube: error: _mm_blend_epi16 intrinsic requires at least -xarch=sse4_1.
         "../../crc-simd.cpp", line 148: ube: error: _mm_crc32_u8 intrinsic requires at least -xarch=sse4_2.
         "../../rijndael-simd.cpp", line 607: ube: error: _mm_aeskeygenassist_si128 intrinsic requires at least -xarch=aes.
+        "../../chacha_avx.cpp", line 98: ube: error: _mm256_broadcastsi128_si256 intrinsic requires at least -xarch=avx2.
 
     ![](images/devstudio_cryptopp_project_properties.png)
 
