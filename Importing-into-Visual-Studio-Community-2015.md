@@ -4,6 +4,7 @@
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Using the Crypto++ library](#using-the-crypto-library)
+- [Using the OpenSSL library](#using-the-openssl-library)
 - [You're done!](#youre-done)
 
 For maximum portability across different UNIX-like systems, this project is built with the GCC toolchain and uses GNU Make as a build orchestrator. For neutrality across developer preferences, it also does not assume the use of any specific editor or IDE (e.g. Eclipse, XCode, Visual Studio) but contains only the editor/IDE-agnostic source files -- without any OS- or machine-specific include path settings.
@@ -34,6 +35,8 @@ This does not mean an IDE cannot be used for development, but simply that some e
     ![](images/vs2015_open_existing_gtest_project.png) ![](images/vs2015_add_googletest_projects.png)
 
     **UPDATE:** As of [commit 88269cd36](https://github.com/google/googletest/pull/1219) the Visual Studio projects of Google Test have been moved into a `2010` subdirectory inside `${GTEST_DIR}\googletest\msvc`. They also emit their outputs (`.lib` files) into peculiarly-named directories, so to find them at link-time your Challenge project will need the **Use Library Dependency Inputs** option enabled (this is done below when linking in the Hunspell library, as an example).
+
+    **UPDATE:** As of [commit 60a6d5fc34](https://github.com/google/googletest/commits/master?after=3f05f651ae3621db58468153e32016bc1397800b+183) the Visual Studio projects of Google Test have been removed. So now you'll have to extract them from the Git history using: `git checkout 60a6d5fc34~1 -- googletest/msvc`.
 
 - Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 
@@ -157,6 +160,21 @@ unresolved symbols (`Baseline_Add`, `Baseline_Sub`, etc.). These are caused by a
     - In the **Solution Explorer**, right-click `adhoc.cpp.proto` (under the **Miscellaneous** filter) and go to its **Properties**. In the **General** page, enable the **Excluded from Build** option for all configurations. This is needed because the output of the Custom Build of this file is a generated `.cpp` file that seems to be empty, and it causes confusion if it is identified as an Object file as above.
 
 - If you try to run the output program on an earlier version of Windows (e.g. Windows 7) compared to the version of the Windows SDK that it was built against (e.g. v8.1), then you may encounter [a load-time error due to recent functions not being available on your platform](https://github.com/weidai11/cryptopp/issues/178). You should define the `_WIN32_WINNT` preprocessor symbol to [an appropriate documented value](https://msdn.microsoft.com/en-us/library/windows/desktop/aa383745(v=vs.85).aspx) in **Configuration Properties -> C/C++ -> Preprocessor** for all build configurations.
+
+### Using the OpenSSL library
+To build OpenSSL for Windows, according to its `INSTALL` and `NOTES.WIN` files you'll need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/). Once that is done, follow these steps:
+
+- In a **x64 Native Tools Command Prompt for VS 20xx** window, change to the directory where you cloned OpenSSL (we'll call it `${OPENSSL_DIR}` from now on) and run:
+    - `perl Configure VC-WIN64A-masm`
+    - `nmake`
+
+    ![](images/vs2019_build_openssl.png)
+
+- Go to the Properties for your Challenge-specific project, and:
+    - Under **Configuration Properties -> C/C++ -> General** enlist the `${OPENSSL_DIR}\include` directory in **Additional Include Directories** for all configurations and platforms.
+    - Under **Configuration Properties -> Linker -> General** enlist `${OPENSSL_DIR}` in **Additional Library Directories**.
+    - Then go to the **Linker -> Input** page and enlist `libcrypto.lib` and `libssl.lib` under **Additional Dependencies**.
+    - Finally in the **Debugging** page, either enlist `PATH=${OPENSSL_DIR}` in **Environment** or change **Working Directory** to `${OPENSSL_DIR}`. This is so that the [DLL loader can find `libcrypto-3.dll` and its dependencies](https://docs.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order#search-order-for-desktop-applications).
 
 ### You're done!
 That's it, you should be up and running now!
