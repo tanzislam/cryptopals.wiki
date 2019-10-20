@@ -30,6 +30,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
 - In the **Solution Explorer**, right-click the **Source Files** folder and use the **Add -> Existing Item** option to add the source files listed in the `SRCS=` variable of the `GNUmakefile`. For IntelliSense to work, also enlist their corresponding header files under the **Header Files** folder.
 
     ![](images/vs2015_add_source_and_header_files.png)
+
 - In the **Solution Explorer**, right-click the **Solution** entry and use the **Add -> Existing Project** option to open the existing `gtest.vcproj` and `gtest_main.vcproj` project files under `${GTEST_DIR}\googletest\msvc` (where `${GTEST_DIR}` is the root directory of your Google Test repository clone). You may need to perform a one-way upgrade here.
 
     ![](images/vs2015_open_existing_gtest_project.png) ![](images/vs2015_add_googletest_projects.png)
@@ -41,12 +42,23 @@ This does not mean an IDE cannot be used for development, but simply that some e
 - Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 
     ![](images/vs2015_add_references.png)
-	
+
+- Clone and prepare the Boost project for header-only use by running the following commands in a **x64 Native Tools Command Prompt for VS 20xx** window:
+    ```
+    > git clone https://github.com/boostorg/boost.git
+    > cd boost
+    > git submodule update --init --recursive
+    > bootstrap.bat msvc
+    > b2 headers
+    ```
+
+    We will refer to this directory as `${BOOST_DIR}` from now on.
+
 - Right-click your Challenge project and go to Properties. There:
   * At the top of the dialog box, choose "All Configurations" in the **Configuration** dropdown and "All Platforms" in the **Platform** dropdown.
   * Then go to the **Configuration Properties -> C/C++ -> General** page, and in **Additional Include Directories** enlist:
     - `${GTEST_DIR}\googletest\include`
-    - `${BOOST_DIR}` (i.e. the top-level directory of your Boost download)
+    - `${BOOST_DIR}`
     - any other Challenge directories listed in a `VPATH` variable in the `GNUmakefile` of this Challenge.
 
     ![](images/vs2015_add_compiler_include_directories.png)
