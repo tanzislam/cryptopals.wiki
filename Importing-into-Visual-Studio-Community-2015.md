@@ -124,6 +124,13 @@ If the Challenge needs to link in the Hunspell library, do the following:
 
      **UPDATE:** This project file was removed in [December 2016](https://github.com/hunspell/hunspell/commit/442f652aab52bf46be1860bc305dfab1b821a9e3), so you will need to extract the project file from an earlier commit (using `git checkout 442f652a~1 -- src/win_api/libhunspell.vcproj`, etc.).
 
+- Retarget the toolset and Windows SDK version as follows:
+    - Right-click the **libhunspell** project and go to **Properties**.
+    - At the top of the dialog box, switch the **Configuration** to "All Configurations" and the **Platform** to "All Platforms".
+    - Go to the **Configuration Properties -> General** page and change both **Windows SDK Version** and **Platform Toolset** to "\<inherit from parent or project defaults>".
+    - Click OK to save changes and close the Properties dialog.
+    - Right-click the **libhunspell** project again and choose **Retarget Projects**. Select the latest Windows SDK version and MSVC toolset version you have available, and click OK to migrate the project.
+
 - Enlist the now-opened `libhunspell` project under **References** of your Challenge-specific project.
 
     ![](images/vs2015_add_libhunspell_reference.png)
