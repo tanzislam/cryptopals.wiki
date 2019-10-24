@@ -36,13 +36,14 @@ There is a final usability note to keep in mind: the code editor allows the curs
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
 
-- Google Test still has some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but it is still available as follows:
+- Google Test ~~still has~~ [had](https://github.com/google/googletest/commit/076b7f7788833ca31206bc30e5a2cfbdb9628f29) some unmaintained project files for C++Builder, which work well for the most part (apart from needing to change to the Clang-based compiler). It also has some `#ifdef` logic intended for `bcc32.exe`, which similarly needed adapting for the capabilities of the newer `bcc32c.exe`. [My patch](https://github.com/google/googletest/pull/1217) was declined by the Google Test maintainers, but it is still available as follows:
     ```
     > git clone https://github.com/google/googletest.git
     > cd googletest
     > git remote add tanzislam https://github.com/tanzislam/googletest.git
     > git fetch tanzislam
     > git checkout tanzislam/port-to-borland
+    > git merge master
     ```
 
     We will refer to this directory as `${GTEST_DIR}` from now on.
