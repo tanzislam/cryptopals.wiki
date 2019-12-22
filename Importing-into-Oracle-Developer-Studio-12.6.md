@@ -1,6 +1,7 @@
 ### Quick Links:
 - [Getting started on Solaris 11.3 for x86](#getting-started-on-solaris-113-for-x86)
   - [Getting networking in Solaris 11.4 to work in Hyper-V](#getting-networking-in-solaris-114-to-work-in-hyper-v)
+  - [Keeping Solaris running inside Hyper-V after mid-2019 IDE controller bug](#keeping-Solaris-running-inside-hyper-v-after-mid-2019-ide-controller-bug)
   - [Installing the toolchain](#installing-the-toolchain)
 - [Building a simple Challenge solution (with Boost headers and Google Test)](#building-a-simple-challenge-solution-with-boost-headers-and-google-test)
   - [Prepare Boost headers](#prepare-boost-headers)
@@ -58,6 +59,81 @@ Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Int
     ```
 
 Now Internet-facing commands like `sudo pkg update && sudo pkg install solaris-desktop` should work.
+
+#### Keeping Solaris running inside Hyper-V after mid-2019 IDE controller bug
+
+Around June 2019, a Windows Update introduced [an issue in the emulated IDE controller](https://community.oracle.com/thread/4278830) of Generation 1 Hyper-V VMs, causing Solaris to no longer boot. Rather than rolling back the update (and
+refraining from installing any more Windows Updates going forward), a workaround is to run Solaris inside a nested Hyper-V 2016 VM without that buggy update. Follow these steps:
+ - Visit [Microsoft's Windows Server Evaluation Center](https://www.microsoft.com/evalcenter/evaluate-windows-server) and download the unlimited Hyper-V Server 2016 ISO with your personal info.
+
+ - With your existing VM shut down, edit its settings to:
+   - Mount this ISO in the DVD drive at startup.
+   - Move the existing Solaris installation disk to Location 1 of its IDE Controller, and add a new 50 GB hard disk in Location 0.
+   - Boot with the DVD drive.
+   - Replace the Legacy Network Adapter with a (non-legacy) Network Adapter with "Enable MAC Address Spoofing" selected in its Advanced Features. Connect it to the relevant switch for Internet access.
+   - Raise the RAM to at least 6 GB.
+
+ - Open an elevated PowerShell window and run this to enable nested virtualization:
+
+    ```powershell
+    > Set-VMProcessor -VMName "YOUR_VM_NAME" -ExposeVirtualizationExtensions $true
+    ```
+
+ - Launch the VM and install Hyper-V Server 2016 to the new empty disk. The process will restart the VM several times and ask for a new Administrator password.
+
+ - Once the installation finishes in the VM, log in to Hyper-V Server. Use the Server Configuration menu to:
+   - Change the Computer Name to something easy to type (and remember).
+   - Ensure Remote Management is enabled.
+   - Disable automatic checking of Windows Updates.
+   - Confirm in the Network Settings screen that DHCP has correctly configured the Subnet Mask, Default Gateway and Preferred DNS Server. Make a note of the IP Address.
+
+Now we'll need to establish a Windows Remote Management connection to the VM. The following few steps are taken from [this blog post](https://tweaks.com/windows/67216/remotely-manage-a-nondomain-hyperv-server/), but we'll be supplying the IPv4 address of the VM instead of its Computer Name because we don't want to switch to a private network profile.
+
+ - Still in the VM, use the other Command Prompt window to enter `powershell`, and inside it run:
+    ```powershell
+    > Enable-PSRemoting
+    > Enable-WSManCredSSP -Role server
+    ```
+    and confirm "Y".
+
+ - In the host PC, open an elevated PowerShell window and type:
+    ```powershell
+    > Enable-PSRemoting
+    > Enable-WSManCredSSP -Role client -DelegateComputer "YOUR_VM_COMPUTER_NAME"
+    ```
+
+ - Still in the host PC, open Local Group Policy Editor (`gpedit.msc`) and navigate to *Computer Configuration* -> *Administrative Templates* -> *System* -> *Credential Delegation*. Enter the property page for **Allow delegating fresh credentials** and:
+   - Enable it.
+   - Click the "Show" button to view the server list, and enter: `WSMan/YOUR.VM.IP.ADDRESS`
+
+    Repeat the same steps for **Allow delegating fresh credentials with NTLM-only server authentication**.
+
+ - At this point, running this command in the host PC PowerShell window should succed in testing the host-to-VM connection (after supplying the VM Adminstrator's password in the popup):
+
+    ```powershell
+    > Test-WSMan -ComputerName YOUR.VM.IP.ADDRESS -Credential YOUR_VM_COMPUTER_NAME\Administrator -Authentication CredSSP
+    ```
+
+ - Go to Hyper-V Manager and use *Action* -> *Connect to Server*. In the popup:
+   - Click "Another computer" and enter the VM's IP address.
+   - Enable "Connect as another user".
+   - Click the "Set User" button. Enter the username like "YOUR_VM_COMPUTER_NAME\Administrator" and the VM Administrator's password below it.
+
+In a few seconds, this will enlist the VM's Hyper-V instance below the host's one.
+
+ - Visit the Virtual Switch Manager to create an External network switch inside the VM. Allow its management operating system to share it.
+
+ - Go to the Command Prompt of the VM and run `diskpart`. Inside it, run:
+   - `list disk` to list the two hard disks.
+   - `select disk <N>` to select the disk with the Solaris installation in it.
+   - `offline disk` to free that disk for use by the Hyper-V of the VM.
+
+ - Back in the Hyper-V Manager window (showing the VM's Hyper-V instance), create a new Generation 1 VM with:
+   - 2 processor cores
+   - 4 GB RAM
+   - The Solaris installation disk connected to IDE Controller 0 at Location 0 (as a "physical hard disk").
+   - A Legacy Network Adapter connected to the newly-created switch.
+   - No non-legacy Network Adapter or SCSI Controller.
 
 #### Installing the toolchain
 
