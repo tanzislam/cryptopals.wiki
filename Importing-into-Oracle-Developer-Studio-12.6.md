@@ -62,8 +62,7 @@ Now Internet-facing commands like `sudo pkg update && sudo pkg install solaris-d
 
 #### Keeping Solaris running inside Hyper-V after mid-2019 IDE controller bug
 
-Around June 2019, a Windows Update introduced [an issue in the emulated IDE controller](https://community.oracle.com/thread/4278830) of Generation 1 Hyper-V VMs, causing Solaris to no longer boot. Rather than rolling back the update (and
-refraining from installing any more Windows Updates going forward), a workaround is to run Solaris inside a nested Hyper-V 2016 VM without that buggy update. Follow these steps:
+Around June 2019, a Windows Update introduced [an issue in the emulated IDE controller](https://community.oracle.com/thread/4278830) of Generation 1 Hyper-V VMs, causing Solaris to no longer boot. Rather than rolling back the update (and refraining from installing any more Windows Updates going forward), a workaround is to run Solaris inside a nested Hyper-V 2016 VM without that buggy update. Follow these steps:
  - Visit [Microsoft's Windows Server Evaluation Center](https://www.microsoft.com/evalcenter/evaluate-windows-server) and download the unlimited Hyper-V Server 2016 ISO with your personal info.
 
  - With your existing VM shut down, edit its settings to:
@@ -302,7 +301,7 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
     $ mkdir scowl
     $ cd scowl
     $ url='https://downloads.sourceforge.net/project/wordlist/speller/...'
-    $ curl --location --output hunspell-en_US.zip
+    $ curl --location $url --output hunspell-en_US.zip
     $ unzip -o -d hunspell hunspell-en_US.zip
     $ rm hunspell-en_US.zip
     ```
