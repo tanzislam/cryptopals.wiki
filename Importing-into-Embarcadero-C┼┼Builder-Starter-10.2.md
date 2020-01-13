@@ -16,6 +16,8 @@ Aside from this, our core dependencies Boost and Google Test used to support the
 
 There is a final usability note to keep in mind: the code editor allows the cursor to travel anywhere in the line, [even beyond the end](https://stackoverflow.com/questions/17977490/how-do-i-disable-cursor-beyond-end-of-line). The cursor also does not line-wrap backwards. There is no way to disable this behavior, and it is apparently a signature feature of the RAD Studio IDE and so is here to stay.
 
+**NOTE:** The IDE (at least for the Community Edition) needs to be installed in a Windows user account that is a member of the Administrators group. (Otherwise, using the User Account Control prompt to supply the credentials of another admin user will cause the license key to be registered for _that_ admin user account, and _this_ user account will then be disallowed from launching the IDE.) Once the installation of the IDE is completed, the user account may be downgraded to a non-admin user without problems.
+
 **WARNING:** The default installation of this toolchain enlists some of its own `bin` directories at the beginning of the system `PATH`. This prioritizes some of its own Unix-like utilities -- `grep.exe`, `touch.exe` and `make.exe` -- that have some non-standard behavior (e.g. emitting banner text in stdout, or `grep.exe` emitting a filename of `STDIN` in stdout when input is piped in to it), which can break our GCC-based build in the default Windows Command Prompt. To avoid this you'll need to move these extra directories to the end of the system `PATH` setting.
 
 ### Getting started
