@@ -39,7 +39,7 @@ Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Int
    - I had to copy out this file via SFTP from my Windows 10 host.
    - Then I made an ISO image with [`genisoimage`](https://manpages.debian.org/man/1/genisoimage) in Windows Subsystem for Linux. (I initially tried with [ISO Recorder](http://isorecorder.alexfeinman.com) but Solaris was unable to mount it.)
    - Finally I mounted the ISO into the Solaris 11.4 VM and `cp`-ed it from there.
- - [Install the `dnet` driver](https://docs.oracle.com/cd/E53394_01/html/E54850/loading-85890.html#scrolltoc) using the same parameters that the [OpenIndiana `dnet` package manifest](http://pkg.openindiana.org/hipster/manifest/0/driver%2Fnetwork%2Fplatform%400.5.11%2C5.11-2018.0.0.18153%3A20190401T015103Z) uses (and ignore the "driver signature verification failure" warning):
+ - [Install the `dnet` driver](https://docs.oracle.com/cd/E53394_01/html/E54850/loading-85890.html#scrolltoc) using the same parameters that the [OpenIndiana `dnet` package manifest](http://pkg.openindiana.org/hipster/en/search.shtml?token=dnet&action=Search) uses (and ignore the "driver signature verification failure" warning):
 
     ```
     $ sudo add_drv -m '* 0666 root sys','dnet 0666 root sys' \
@@ -107,7 +107,7 @@ Now we'll need to establish a Windows Remote Management connection to the VM. Th
 
     Repeat the same steps for **Allow delegating fresh credentials with NTLM-only server authentication**.
 
- - At this point, running this command in the host PC PowerShell window should succed in testing the host-to-VM connection (after supplying the VM Adminstrator's password in the popup):
+ - At this point, running this command in the host PC PowerShell window should succeed in testing the host-to-VM connection (after supplying the VM Administrator's password in the popup):
 
     ```powershell
     > Test-WSMan -ComputerName YOUR.VM.IP.ADDRESS -Credential YOUR_VM_COMPUTER_NAME\Administrator -Authentication CredSSP
