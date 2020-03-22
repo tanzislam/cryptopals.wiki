@@ -1,0 +1,32 @@
+The Clang project has popularized the [JSON Compilation Database](https://clang.llvm.org/docs/JSONCompilationDatabase.html), which is intended to be a uniform way for IDEs and code analyzers to get the same view of the codebase as the build system. The contents of the file needs to be a JSON array of "command objects" with `directory`, `command` and `file` keys.
+
+So, how to prepare one for this GNU Make based project? We need to ensure two things:
+
+  - The recipes shouldn't actually be executed, since we are only generating the `compile_commands.json` file and not actually building our project.
+  - All the compilation recipes -- but not the linking recipe -- to derive the build target must be emitted, even if our project has already been built (wholly or partially).
+
+GNU Make has the [`--dry-run` and `--always-make` options](https://www.gnu.org/software/make/manual/html_node/Options-Summary.html#Options-Summary) for these requirements, respectively. We can easily filter out the linking recipe using POSIX `grep`. We'll also need the [`jq`](https://stedolan.github.io/jq/) utility to easily emit JSON output; it can be installed with:
+
+  - MSYS2: `pacman -S mingw-w64-x86_64-jq`
+  - WSL (Ubuntu): `sudo apt-get install jq`
+
+Once installed, the compilation database can be generated with this Bash pipeline:
+
+```bash
+BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
+mingw32-make --always-make --dry-run \
+    | grep -w g++ \
+    | grep -w "\-c" \
+    | jq -R '[inputs|{directory:".", command:., file: match(" [^ ]+$").string[1:]}]'
+    > compile_commands.json
+```
+
+or the very similar Windows Batch pipeline:
+
+```cmd
+mingw32-make --always-make --dry-run BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
+    | grep -w g++ \
+    | grep -w "\-c" \
+    | jq -R "[inputs|{directory:""".""", command:., file: match(""" [^^ ]+$""").string[1:]}]"
+    > compile_commands.json
+```
