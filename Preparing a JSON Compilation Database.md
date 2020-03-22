@@ -1,4 +1,4 @@
-The Clang project has popularized the [JSON Compilation Database](https://clang.llvm.org/docs/JSONCompilationDatabase.html), which is intended to be a uniform way for IDEs and code analyzers to get the same view of the codebase as the build system. The contents of the file needs to be a JSON array of "command objects" with `directory`, `command` and `file` keys.
+The Clang project has popularized the [JSON Compilation Database](https://clang.llvm.org/docs/JSONCompilationDatabase.html), which is intended to be a uniform way for IDEs (e.g. [Clion](https://www.jetbrains.com/help/clion/compilation-database.html), [VSCode](https://code.visualstudio.com/docs/cpp/faq-cpp#_how-do-i-get-intellisense-to-work-correctly) and [Atom](https://atom.io/packages/ide-clangd#compile_commandsjson)) and code analyzers to get the same view of the codebase as the build system. The contents of the file needs to be a JSON array of "command objects" with `directory`, `command` and `file` keys.
 
 So, how to prepare one for this GNU Make based project? We need to ensure two things:
 
