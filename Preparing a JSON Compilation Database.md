@@ -24,7 +24,8 @@ mingw32-make --always-make --dry-run \
 or the very similar Windows Batch pipeline:
 
 ```cmd
-mingw32-make --always-make --dry-run BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
+mingw32-make --always-make --dry-run \
+BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
     | grep -w g++ \
     | grep -w "\-c" \
     | jq -R "[inputs|{directory:""".""", command:., file: match(""" [^^ ]+$""").string[1:]}]"
