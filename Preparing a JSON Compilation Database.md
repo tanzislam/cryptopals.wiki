@@ -17,18 +17,18 @@ BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
 mingw32-make --always-make --dry-run \
     | grep -w g++ \
     | grep -w "\-c" \
-    | jq -R '[inputs|{directory:".", command:., file: match(" [^ ]+$").string[1:]}]'
+    | jq -R '[inputs|{directory:".", command:., file: match(" [^ ]+$").string[1:]}]' \
     > compile_commands.json
 ```
 
 or the very similar Windows Batch pipeline:
 
 ```cmd
-mingw32-make --always-make --dry-run \
-BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... \
-    | grep -w g++ \
-    | grep -w "\-c" \
-    | jq -R "[inputs|{directory:""".""", command:., file: match(""" [^^ ]+$""").string[1:]}]"
+mingw32-make --always-make --dry-run ^
+BOOST_DIR=... GTEST_DIR=... HUNSPELL_DIR=... CRYPTOPP_DIR=... OPENSSL_DIR=... ^
+    | grep -w g++ ^
+    | grep -w "\-c" ^
+    | jq -R "[inputs|{directory:""".""", command:., file: match(""" [^^ ]+$""").string[1:]}]" ^
     > compile_commands.json
 ```
 
