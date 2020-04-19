@@ -134,6 +134,36 @@ In a few seconds, this will enlist the VM's Hyper-V instance below the host's on
    - A Legacy Network Adapter connected to the newly-created switch.
    - No non-legacy Network Adapter or SCSI Controller.
 
+Solaris 11.4 should now start inside the nested VM. Check if it manages to configure Internet access via DHCP. If not, then first retry enabling the basic networking services (in the last paragraph of the previous section), and if it still doesn't establish connectivity then you'll need to set it up manually:
+
+ - Delete any existing IP interface: `sudo ipadm delete-ip net0`.
+
+ - [Create a IP interface](https://docs.oracle.com/cd/E37838_01/html/E60988/goasn.html): `sudo ipadm create-ip net0`.
+
+ - Create a DHCP-based address in this interface: `sudo ipadm create-addr -T dhcp net0`.
+
+ - List the new address with `ipadm`, and check that the network prefix length (in [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing#CIDR_notation), e.g. "/28") matches the Subnet Mask in the Hyper-V VM's Network Settings above (e.g. "255.255.255.240").
+   - If it doesn't match, you'll need to create a static address instead:
+     - Delete the DHCP-based address: `sudo ipadm delete-addr net0/v4`.
+     - Create a static address: `sudo ipadm create-addr -a YOUR.NEW.IP.ADDRESS/PREFIX net0`. This new IP address must match the network ID portion of the Hyper-V VM, and must have a different computer ID portion. Also, the new prefix must correspond to the subnet mask.
+
+ - Test DNS capability: `nslookup www.oracle.com`.
+   - If it doesn't succeed (especially if you had to create a static IP above), [configure the name service](https://docs.oracle.com/cd/E37838_01/html/E60988/gnlbt.html):
+
+      ```bash
+      $ echo 'setprop config/nameserver = HYPERV.VM.DNS.SERVER' | sudo svccfg -s network/dns/client
+      $ { echo refresh; echo validate } | sudo svccfg -s network/dns/client:default
+      $ echo 'setprop config/host = "files dns"' | sudo svccfg -s name-service/switch
+      $ { echo refresh; echo validate } | sudo svccfg -s name-service/switch:default
+      $ sudo svcadm enable dns/client
+      $ sudo svcadm enable name-service/switch
+      ```
+
+ - Test Internet connectivity: `ping www.oracle.com`.
+   - If the ping-test failed, [configure the default gateway](https://docs.oracle.com/cd/E37838_01/html/E60992/gmyag.html): `sudo route -pf add default HYPERV.VM.DEFAULT.GATEWAY`.
+
+The nested VM should now be as functional as before.
+
 #### Installing the toolchain
 
 For the toolchain, the recommended installation procedure is via the package manager (Image Packaging System), although a few prerequisite steps are detailed in the [Installation Guide](https://docs.oracle.com/cd/E77782_01/html/E77785/gozkm.html#scrolltoc), namely:
