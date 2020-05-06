@@ -39,7 +39,7 @@ Oracle has released Solaris 11.4 now. It installs fine on Hyper-V but has no Int
    - I had to copy out this file via SFTP from my Windows 10 host.
    - Then I made an ISO image with [`genisoimage`](https://manpages.ubuntu.com/manpages/man1/genisoimage.1.html) in Windows Subsystem for Linux. (I initially tried with [ISO Recorder](http://isorecorder.alexfeinman.com) but Solaris was unable to mount it.)
    - Finally I mounted the ISO into the Solaris 11.4 VM and `cp`-ed it from there.
- - [Install the `dnet` driver](https://docs.oracle.com/cd/E53394_01/html/E54850/loading-85890.html#scrolltoc) using the same parameters that the [OpenIndiana `dnet` package manifest](http://pkg.openindiana.org/hipster/en/search.shtml?token=dnet&action=Search) uses (and ignore the "driver signature verification failure" warning):
+ - [Install the `dnet` driver](https://docs.oracle.com/cd/E53394_01/html/E54850/loading-85890.html#scrolltoc) using the same parameters that the [OpenIndiana `dnet` package manifest](https://pkg.openindiana.org/hipster/en/search.shtml?token=dnet&action=Search) uses (and ignore the "driver signature verification failure" warning):
 
     ```
     $ sudo add_drv -m '* 0666 root sys','dnet 0666 root sys' \
