@@ -9,6 +9,7 @@ GNU Make has the [`--dry-run` and `--always-make` options](https://www.gnu.org/s
 
   - MSYS2: `pacman -S mingw-w64-x86_64-jq`
   - WSL (Ubuntu): `sudo apt-get install jq`
+  - Homebrew: `brew install jq`
 
 Once installed, the compilation database can be generated with this Bash pipeline:
 
