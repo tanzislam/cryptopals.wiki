@@ -27,7 +27,7 @@ There is a final usability note to keep in mind: the code editor allows the curs
     ```
 
 - While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
-  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/boost/wiki/Getting-Started#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my proposed patch](https://github.com/boostorg/build/pull/485) to work around the use of C++11 features in the build system source code.
+  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my proposed patch](https://github.com/boostorg/build/pull/485) to work around the use of C++11 features in the build system source code.
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
