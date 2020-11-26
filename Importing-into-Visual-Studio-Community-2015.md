@@ -183,11 +183,17 @@ unresolved symbols (`Baseline_Add`, `Baseline_Sub`, etc.). These are caused by a
 ### Using the OpenSSL library
 To build OpenSSL for Windows, according to its `INSTALL` and `NOTES.WIN` files you'll need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/). Once that is done, follow these steps:
 
-- In a **x64 Native Tools Command Prompt for VS 20xx** window, change to the directory where you cloned OpenSSL (we'll call it `${OPENSSL_DIR}` from now on) and run:
-    - `perl Configure VC-WIN64A-masm`
+- For a 64-bit release build, open a **x64 Native Tools Command Prompt for VS 20xx** window, change to the directory where you cloned OpenSSL (we'll call it `${OPENSSL_DIR}` from now on) and run:
+    - `perl Configure VC-WIN64A-masm --prefix=%CD%`
     - `nmake`
 
     ![](images/vs2019_build_openssl.png)
+
+- Alternatively, for a 32-bit release build, open a **x86 Native Tools Command Prompt for VS 20xx** window instead. Go to `${OPENSSL_DIR}` and run:
+    - `perl Configure VC-WIN32 --prefix=%CD% no-asm`
+    - `nmake`
+
+**NOTE:** To get a debug build, add `--debug` to the `perl Configure ...` command in both cases.
 
 - Go to the Properties for your Challenge-specific project, and:
     - Under **Configuration Properties -> C/C++ -> General** enlist the `${OPENSSL_DIR}\include` directory in **Additional Include Directories** for all configurations and platforms.
