@@ -6,6 +6,7 @@ NOTE: I had to hack around [GitHub's limitation in displaying certain symbols in
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the Crypto++ library](#using-the-crypto-library)
+- [Using the OpenSSL library](#using-the-openssl-library)
 - [You're done!](#youre-done)
 
 Following the write-up about importing this project into Microsoft Visual Studio, I decided to try out some of the other free IDEs/toolchains out there. Among the most well-marketed ones is Embarcadero's RAD Studio lineup, of which the hobbyist-friendly free edition is [**Embarcadero C++Builder Starter 10.2**](https://www.embarcadero.com/products/cbuilder/starter). Their C++ toolchain hails from from the Borland/CodeGear tools of the past 2 decades, and their compiler has recently been revamped with a Clang-based frontend to support C++11.
@@ -267,6 +268,38 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
     ```
 
 - Use the **Set active configuration** dropdown in the **Project Manager** to ensure that all projects in the project group are set to the same configuration.
+
+### Using the OpenSSL library
+
+OpenSSL once supported the old Borland compiler, but it [was removed](https://github.com/openssl/openssl/issues/1544) during a build system revamp. I am [still working on restoring it](https://github.com/openssl/openssl/compare/master...tanzislam:openssl_borland) to work with the new "unified" build system; for now it should work in 32-bit static-link mode. You will need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/) before continuing with these steps.
+
+- In a **RAD Studio Command Prompt**, clone the project somewhere in your filesystem (we'll call it `${OPENSSL_DIR}`) and check out my branch:
+    ```
+    > git clone https://github.com/openssl/openssl.git
+    > cd openssl
+    > git remote add tanzislam https://github.com/tanzislam/openssl.git
+    > git fetch tanzislam
+    > git checkout tanzislam/openssl_borland
+    > git merge master
+    > git submodule update --init --recursive
+    ```
+
+- Build the library for 32-bit static link:
+    - `perl Configure BC-32 --prefix=%CD% -static`
+    - `make -N`
+
+    ![](images/c++builder_build_openssl.png)
+
+- Right-click your Challenge-specific project (**Project1.exe**) and go to **Options...**. In the dialog box:
+  * Change the **Target** dropdown to "All configurations - All platforms".
+  * In the **C++ (Shared Options)** page, enlist `${OPENSSL_DIR}\include` in the **Include path**, and enlist `${OPENSSL_DIR}` in the **Library path**.
+  * Click **OK** to close the dialog box.
+
+- Add these lines to **Project1PCH1.h**:
+    ```cpp
+    #pragma link "libcrypto.lib"
+    #pragma link "libssl.lib"
+    ```
 
 ### You're done!
 That should be all the configuration required, and the programs should run now.
