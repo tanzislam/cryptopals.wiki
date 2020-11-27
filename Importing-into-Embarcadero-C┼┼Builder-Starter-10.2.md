@@ -184,13 +184,28 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 
     **UPDATE:** This problem has been fixed in C++Builder 10.3 update 2.
 
-- For the purpose of building the Boost libraries, Boost.Build only knows how to invoke the classic `bcc32.exe` compiler for the `borland` toolchain. We need to [register a new version of the `borland` toolchain to invoke `bcc32c.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration) for our purpose, and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
+- Boost.Build [has](https://github.com/boostorg/config/pull/327) been [updated](https://github.com/boostorg/build/pull/551) to work with Clang-based `bcc32x.exe` (introduced in C++Builder 10.2.3) as the `embarcadero` toolchain. It expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
 
     ```
-    using borland : 7.30 : bcc32c.exe -DBOOST_STRICT_CONFIG -DBOOST_ASSERT_CONFIG -DBOOST_SP_USE_STD_ATOMIC ;
+    using embarcadero : 7.40 : bcc32x.exe ;
     ```
 
-- Starting with C++Builder 10.3, the updated `bcc32c.exe` encounters problems with some double-braced initialization code in Boost.Asio. You'll need [my patch](https://github.com/boostorg/asio/pull/210) to work around that:
+- There is also a bug with mismatched toolset names during autolinking. My [patches](https://github.com/boostorg/config/pull/346) to [fix it](https://github.com/boostorg/build/pull/675) are still outstanding, so you will need to incorporate them:
+    ```
+    > cd ${BOOST_DIR}\libs\config
+    > git remote add tanzislam https://github.com/tanzislam/config.git
+    > git fetch tanzislam
+    > git merge tanzislam/dont-add-bitness-in-embarcadero-toolset-name
+    ```
+
+    and, assuming you still have my Boost.Build fork added as a remote:
+    ```
+    > cd ${BOOST_DIR}\tools\build
+    > git fetch tanzislam
+    > git merge tanzislam/ensure-embarcadero-toolset-name-is-only-bcb
+    ```
+
+- Starting with C++Builder 10.3, the Clang-based compiler encounters problems with some double-braced initialization code in Boost.Asio. You'll need [my patch](https://github.com/boostorg/asio/pull/210) to work around that:
     ```
     > cd ${BOOST_DIR}\libs\asio
     > git remote add tanzislam https://github.com/tanzislam/asio.git
@@ -199,14 +214,16 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
     ```
 
 - Now build the Boost.System, Boost.DateTime, and Boost.Regex libraries with:
-    - the **borland-7.30** toolchain that we just registered
+    - the **embarcadero-7.40** toolchain that we just registered
     - the **versioned** layout
     - multi-threaded mode
     - **shared** C++ runtime
     - the **release** variant
+    - the 32-bit address model
 
     ```
-    > b2 --layout=versioned toolset=borland-7.30 variant=release threading=multi runtime-link=shared --with-system --with-date_time --with-regex
+    > cd ${BOOST_DIR}
+    > b2 --layout=versioned toolset=embarcadero-7.40 variant=release threading=multi runtime-link=shared address-model=32 --with-system --with-date_time --with-regex
     ```
 
     ![](images/c++builder_build_boost_libraries.png)
