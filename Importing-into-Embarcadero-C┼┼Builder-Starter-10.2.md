@@ -28,15 +28,22 @@ There is a final usability note to keep in mind: the code editor allows the curs
     ```
 
 - While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
-  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my proposed patch](https://github.com/boostorg/build/pull/485) to work around the use of C++11 features in the build system source code.
+  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my proposed patch](https://github.com/boostorg/build/pull/680) to use the Clang-based compiler for bootstrapping, as well as [this bugfix](https://github.com/boostorg/boost/pull/442) to be able to specify the toolset override.
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
     > git submodule update --init --recursive
+    >
+    > git remote add tanzislam https://github.com/tanzislam/boost.git
+    > git fetch --no-recurse-submodules tanzislam
+    > git checkout --no-recurse-submodules tanzislam/allow-bootstrapping-with-embarcadero
+    > git merge master
+    >
     > pushd tools\build
+    > git checkout --detach develop
     > git remote add tanzislam https://github.com/tanzislam/build.git
     > git fetch tanzislam
-    > git merge tanzislam/build-with-c++98
+    > git merge tanzislam/update-borland-toolset-to-bcc32c-for-b2-build
     > popd
     > bootstrap.bat borland
     > b2 headers
@@ -184,25 +191,21 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 
     **UPDATE:** This problem has been fixed in C++Builder 10.3 update 2.
 
-- Boost.Build [has](https://github.com/boostorg/config/pull/327) been [updated](https://github.com/boostorg/build/pull/551) to work with Clang-based `bcc32x.exe` (introduced in C++Builder 10.2.3) as the `embarcadero` toolchain. It expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following line:
+- Boost.Build [has](https://github.com/boostorg/config/pull/327) been [updated](https://github.com/boostorg/build/pull/551) to work with Clang-based `bcc32x.exe` (introduced in C++Builder 10.2.3) as the `embarcadero` toolchain. It expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following lines:
 
     ```
     using embarcadero : 7.40 : bcc32x.exe ;
+    using gcc ;
     ```
 
-- There is also a bug with mismatched toolset names during autolinking. My [patches](https://github.com/boostorg/config/pull/346) to [fix it](https://github.com/boostorg/build/pull/675) are still outstanding, so you will need to incorporate them:
+    (The second line is necessary to avoid breaking the MinGW-based build.)
+
+- There is also a bug with mismatched toolset names during autolinking. My [patch to fix it](https://github.com/boostorg/config/pull/346) is still outstanding, so you will need to incorporate it:
     ```
     > cd ${BOOST_DIR}\libs\config
     > git remote add tanzislam https://github.com/tanzislam/config.git
     > git fetch tanzislam
     > git merge tanzislam/dont-add-bitness-in-embarcadero-toolset-name
-    ```
-
-    and, assuming you still have my Boost.Build fork added as a remote:
-    ```
-    > cd ${BOOST_DIR}\tools\build
-    > git fetch tanzislam
-    > git merge tanzislam/ensure-embarcadero-toolset-name-is-only-bcb
     ```
 
 - Starting with C++Builder 10.3, the Clang-based compiler encounters problems with some double-braced initialization code in Boost.Asio. You'll need [my patch](https://github.com/boostorg/asio/pull/210) to work around that:
@@ -212,6 +215,8 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
     > git fetch tanzislam
     > git merge tanzislam/fix-build-on-cppbuilder
     ```
+
+    **UPDATE:** This problem has been fixed with C++Builder v10.3.3.
 
 - Now build the Boost.System, Boost.DateTime, and Boost.Regex libraries with:
     - the **embarcadero-7.40** toolchain that we just registered
