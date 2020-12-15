@@ -201,6 +201,8 @@ To build OpenSSL for Windows, according to its `INSTALL` and `NOTES.WIN` files y
     - Then go to the **Linker -> Input** page and enlist `libcrypto.lib` and `libssl.lib` under **Additional Dependencies**.
     - Finally in the **Debugging** page, either enlist `PATH=${OPENSSL_DIR}` in **Environment** or change **Working Directory** to `${OPENSSL_DIR}`. This is so that the [DLL loader can find `libcrypto-3.dll` and its dependencies](https://docs.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order#search-order-for-desktop-applications).
 
+- OpenSSL has recently deprecated several old APIs in their "master" branch unless the `--api` configuration option is used to target a release version. This impacts Boost.Asio with a [C4996 warning](https://docs.microsoft.com/en-us/cpp/error-messages/compiler-warnings/compiler-warning-level-3-c4996?view=msvc-160), so we need to disable it for our `download_file_over_https.cpp` source file in its **Configuration Properties -> C/C++ -> Advanced** property page as described.
+
 ### You're done!
 That's it, you should be up and running now!
 

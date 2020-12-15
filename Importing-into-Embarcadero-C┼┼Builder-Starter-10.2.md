@@ -28,7 +28,7 @@ There is a final usability note to keep in mind: the code editor allows the curs
     ```
 
 - While the Boost project isn't actively maintaining its configuration layer for the C++Builder toolchain, Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). (**UPDATE:** Since C++Builder v10.3 the GetIt Package [has been upgraded to Boost v1.68.0](http://docwiki.embarcadero.com/RADStudio/Rio/en/Boost), but I am retaining these notes for using the latest upstream version at any time.) To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
-  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my proposed patch](https://github.com/boostorg/build/pull/680) to use the Clang-based compiler for bootstrapping, as well as [this bugfix](https://github.com/boostorg/boost/pull/442) to be able to specify the toolset override.
+  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [my accepted patch](https://github.com/boostorg/build/pull/680) (still in the "develop" branch of Boost.Build) to use the Clang-based compiler for bootstrapping, as well as [this bugfix](https://github.com/boostorg/boost/pull/442) to be able to specify the toolset override.
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
@@ -41,9 +41,6 @@ There is a final usability note to keep in mind: the code editor allows the curs
     >
     > pushd tools\build
     > git checkout --detach develop
-    > git remote add tanzislam https://github.com/tanzislam/build.git
-    > git fetch tanzislam
-    > git merge tanzislam/update-borland-toolset-to-bcc32c-for-b2-build
     > popd
     > bootstrap.bat borland
     > b2 headers
@@ -293,7 +290,7 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
 
 ### Using the OpenSSL library
 
-OpenSSL once supported the old Borland compiler, but it [was removed](https://github.com/openssl/openssl/issues/1544) during a build system revamp. I am [still working on restoring it](https://github.com/openssl/openssl/compare/master...tanzislam:openssl_borland) to work with the new "unified" build system; for now it should work in 32-bit static-link mode. You will need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/) before continuing with these steps.
+OpenSSL once supported the old Borland compiler, but it [was removed](https://github.com/openssl/openssl/issues/1544) during a build system revamp. I am [still working on restoring it](https://github.com/openssl/openssl/compare/master...tanzislam:openssl_borland) to work with the new "unified" build system; but for now it should work for our use case. You will need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/) before continuing with these steps.
 
 - In a **RAD Studio Command Prompt**, clone the project somewhere in your filesystem (we'll call it `${OPENSSL_DIR}`) and check out my branch:
     ```
@@ -306,8 +303,8 @@ OpenSSL once supported the old Borland compiler, but it [was removed](https://gi
     > git submodule update --init --recursive
     ```
 
-- Build the library for 32-bit static link:
-    - `perl Configure BC-32 --prefix=%CD% -static`
+- Build the library for 32-bit:
+    - `perl Configure BC-32 --prefix=%CD% no-asm`
     - `make -N`
 
     ![](images/c++builder_build_openssl.png)
@@ -315,6 +312,9 @@ OpenSSL once supported the old Borland compiler, but it [was removed](https://gi
 - Right-click your Challenge-specific project (**Project1.exe**) and go to **Options...**. In the dialog box:
   * Change the **Target** dropdown to "All configurations - All platforms".
   * In the **C++ (Shared Options)** page, enlist `${OPENSSL_DIR}\include` in the **Include path**, and enlist `${OPENSSL_DIR}` in the **Library path**.
+  * To ensure that the [DLL loader can find `libcrypto-3.dll` and its dependencies](https://docs.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order#search-order-for-desktop-applications), change the **Target** dropdown to "All configurations - Windows 32-bit platform" and then do either one of the following:
+    - In the **Debugger** page, specify `${OPENSSL_DIR}` as the **Working Directory**.
+    - In the **Environment Block** page, add an override to the **Path** environment variable, and add `${OPENSSL_DIR}` to it with a `;`-delimiter.
   * Click **OK** to close the dialog box.
 
 - Add these lines to **Project1PCH1.h**:
