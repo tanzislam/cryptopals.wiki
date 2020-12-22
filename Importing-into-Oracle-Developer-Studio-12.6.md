@@ -84,7 +84,7 @@ Around June 2019, a Windows Update introduced [an issue in the emulated IDE cont
    - Change the Computer Name to something easy to type (and remember).
    - Ensure Remote Management is enabled.
    - Disable automatic checking of Windows Updates.
-   - Confirm in the Network Settings screen that DHCP has correctly configured the Subnet Mask, Default Gateway and Preferred DNS Server. Make a note of the IP Address.
+   - Confirm in the Network Settings screen that DHCP has correctly configured the Subnet Mask, Default Gateway and Preferred DNS Server. (These must match the Subnet Mask and IPv4 Address of one of the entries listed by `ipconfig` on the host PC.) Make a note of the IP Address of the VM.
 
 Now we'll need to establish a Windows Remote Management connection to the VM. The following few steps are taken from [this blog post](https://tweaks.com/windows/67216/remotely-manage-a-nondomain-hyperv-server/), but we'll be supplying the IPv4 address of the VM instead of its Computer Name because we don't want to switch to a private network profile.
 
