@@ -113,6 +113,8 @@ Now we'll need to establish a Windows Remote Management connection to the VM. Th
     > Test-WSMan -ComputerName YOUR.VM.IP.ADDRESS -Credential YOUR_VM_COMPUTER_NAME\Administrator -Authentication CredSSP
     ```
 
+    If it fails with a "Request not supported" error, try enabling **Encryption Oracle Remediation** to "Vulnerable" in Group Policy Editor as above.
+
  - Go to Hyper-V Manager and use *Action* -> *Connect to Server*. In the popup:
    - Click "Another computer" and enter the VM's IP address.
    - Enable "Connect as another user".
@@ -222,9 +224,11 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 #### Prepare the Google Test projects
 
-- Download the Google Test repo. We'll refer to the directory as `${GTEST_DIR}` from now on.
+- Download the Google Test repo, and check out the v1.10.x tag to avoid C++17 code introduced into the master branch. We'll refer to the directory as `${GTEST_DIR}` from now on.
     ```
     $ git clone https://github.com/google/googletest.git
+    $ cd googletest
+    $ git checkout v1.10.x
     ```
 
 - Source in the script above to set up the environment variables, and then run `devstudio` in the Terminal to launch the IDE.
@@ -259,7 +263,7 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
     $ git remote add tanzislam https://github.com/tanzislam/googletest.git
     $ git fetch tanzislam
     $ git checkout tanzislam/workaround-oracle-devstudio-126-compiler-bug
-    $ git merge master
+    $ git merge v1.10.x
     ```
 
 - Create another new **C/C++/Fortran Static Library** project called `gtest_main` inside `${GTEST_DIR}/googletest/devstudio`.
@@ -289,7 +293,7 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
     ![](images/devstudio_challenge_project_include_directories.png)
 
-- Go to the **Build** -> **Linker** page of this Challenge-specific project, and then select either **Debug** or **Release** configuration at the top. Then go into the **Libraries** setting and the dialog box click the **Add Project** button to enlist the `gtest_main` and `gtest` project files (with the same configuration as currently selected).
+- Ensure that the **gtest** and **gtest_main** projects are already open. Go to the **Build** -> **Linker** page of this Challenge-specific project, and then select either **Debug** or **Release** configuration at the top. Then go into the **Libraries** setting and the dialog box click the **Add Project** button to enlist the `gtest_main` and `gtest` project files (with the same configuration as currently selected).
 
     ![](images/devstudio_challenge_project_libraries.png)
 
@@ -297,9 +301,12 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 ### Using the Hunspell library
 
-- Download the Hunspell repo. We'll refer to it as `${HUSNPELL_DIR}`.
+- Download the Hunspell repo and use GNU AutoTools to "configure" it. We'll refer to it as `${HUSNPELL_DIR}`.
     ```
     $ git clone https://github.com/hunspell/hunspell.git
+    $ cd hunspell
+    $ autoreconf -vfi
+    $ ./configure
     ```
 
 - Inside the IDE, create a new **C/C++/Fortran Static Library** project called `hunspell` inside a new `devstudio` subdirectory inside `${HUNSPELL_DIR}`.
