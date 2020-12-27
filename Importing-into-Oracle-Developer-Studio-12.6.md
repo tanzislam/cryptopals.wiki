@@ -10,6 +10,7 @@
 - [Using the Hunspell library](#using-the-hunspell-library)
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the Crypto++ library](#using-the-crypto-library)
+- [Using the OpenSSL library](#using-the-openssl-library)
 - [You're done!](#youre-done)
 
 So ... on to yet another C++ development platform. This time it is [**Oracle Developer Studio 12.6**](https://www.oracle.com/developerstudio), the workhorse C/C++ and Fortran toolchain for Oracle's [Solaris](https://www.oracle.com/solaris) operating system. It comes with a [NetBeans](https://netbeans.org/)-based IDE that can used for local development on the server, or remote development from a Windows PC. Originally produced by Sun Microsystems until their 2009-2010 acquisition by Oracle, the toolchain has withstood the test of time under [multiple product names](https://en.wikipedia.org/wiki/Oracle_Developer_Studio#History) and currently offers C++14 support for both x86 (running Linux or Solaris) and SPARC (running Solaris) architectures.
@@ -160,6 +161,8 @@ Solaris 11.4 should now start inside the nested VM. Check if it manages to confi
       $ sudo svcadm enable dns/client
       $ sudo svcadm enable name-service/switch
       ```
+
+   - Now `/etc/resolv.conf` should contain a `nameserver` entry with the DNS server IP address. I have encountered a weird situation where it contains an incorrect address, and a hacky workaround is to manually fix it (with `sudo vim /etc/resolv.conf`), but the bad entry gets restored upon reboot, DHCP release, etc. and needs manual fixing again.
 
  - Test Internet connectivity: `ping www.oracle.com`.
    - If the ping-test failed, [configure the default gateway](https://docs.oracle.com/cd/E37838_01/html/E60992/gmyag.html): `sudo route -pf add default HYPERV.VM.DEFAULT.GATEWAY`.
@@ -412,6 +415,39 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
         ![](images/devstudio_add_cryptopp_project_as_dependency.png)
 
 - You may need to allocate at least 4 GB of RAM to the virtual machine for compiling Crypto++.
+
+### Using the OpenSSL library
+
+OpenSSL currently supports building with Oracle Developer Studio only in 64-bit mode. Follow these steps:
+
+- Clone the library to some location (we'll refer to it as `${OPENSSL_DIR}`):
+    ```
+    $ git clone https://github.com/openssl/openssl.git
+    $ cd openssl
+    $ git submodule update --init --recursive
+    ```
+
+- Source in the script above to set up the environment variables. Then build the library:
+    - `./config solaris64-x86_64-cc`
+    - `gmake -j 3`
+
+    ![](images/devstudio_build_openssl.png)
+
+- Right-click your Challenge-specific project and go to **Properties**. Make these changes in the dialog box:
+
+  - In the **Build** -> **C++ Compiler** page, choose **All Configurations** and then:
+    - Add `${OPENSSL_DIR}/include` in the **Include Directories**.
+    - Change **Architecture** to **64 Bits**.
+
+  - In the **Build** -> **Linker** page:
+    - Add `${OPENSSL_DIR}` to **Additional Library Directories**.
+    - Change to the **Debug** configuration and enlist `${OPENSSL_DIR}/libssl.a` and `${OPENSSL_DIR}/libcrypto.a` in **Libraries**. Repeat for the **Release** configuration.
+
+  - In the **Run** page, set the `SSL_CERT_DIR` environment variable to `/etc/openssl/certs`, as [documented for Solaris 11.4](https://docs.oracle.com/cd/E37838_01/html/E61024/kmf-cacerts.html).
+
+- Change all open library projects (e.g. `gtest`, `gtest_main`, `hunspell`, `cryptopp`) to **Architecture** of **64 Bits** in the **Build** -> **C++ Compiler** page of their **Properties**.
+
+- Clean-build the Boost libraries as above, with the `address-model=64` option.
 
 ### You're done!
 
