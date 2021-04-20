@@ -40,7 +40,7 @@ There is a final usability note to keep in mind: the code editor allows the curs
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
 
-  * Boost.Build's `embarcadero` toolchain expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then the final `b2 headers` command above will fail. In that situation you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%/user-config.jam` file containing the following lines:
+  * Boost.Build's `embarcadero` toolchain expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then the final `b2 headers` command above will fail. In that situation you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%\user-config.jam` file containing the following lines:
     ```
     using embarcadero : 7.40 : bcc32x.exe ;
     using gcc ;
@@ -285,16 +285,12 @@ Similar to Hunspell, the Crypto++ library doesn't support building with C++Build
 
 ### Using the OpenSSL library
 
-OpenSSL once supported the old Borland compiler, but it [was removed](https://github.com/openssl/openssl/issues/1544) during a build system revamp. I have raised [a pull request](https://github.com/openssl/openssl/pull/13540) to make it work with the new "unified" build system, which is still under review. You will need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/) before continuing with these steps.
+You will need to install a Perl 5 distribution like [Strawberry Perl](http://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/activeperl/) before continuing with these steps.
 
-- In a **RAD Studio Command Prompt**, clone the project somewhere in your filesystem (we'll call it `${OPENSSL_DIR}`) and check out my branch:
+- In a **RAD Studio Command Prompt**, clone the project somewhere in your filesystem (we'll call it `${OPENSSL_DIR}`):
     ```
     > git clone https://github.com/openssl/openssl.git
     > cd openssl
-    > git remote add tanzislam https://github.com/tanzislam/openssl.git
-    > git fetch tanzislam
-    > git checkout tanzislam/openssl_borland
-    > git merge master
     > git submodule update --init --recursive
     ```
 
