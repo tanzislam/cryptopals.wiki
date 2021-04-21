@@ -3,10 +3,13 @@
 - [Building a simple Challenge solution](#building-a-simple-challenge-solution)
 - [Linking in a Boost library](#linking-in-a-boost-library)
 - [Using the OpenSSL library](#using-the-openssl-library)
+- [Using the Crypto++ library](#using-the-crypto-library)
 
 For several years, the Intel C++ Compiler [has been available](https://en.wikipedia.org/wiki/Intel_C++_Compiler#Release_history) as part of the expensive Intel Parallel Studio XE and Intel System Studio products, as well as freely for academic and open-source users via yearly application to Intel. But in December 2020, Intel released their next-gen oneAPI DPC++ Toolkits which include the Clang-based [**Intel oneAPI DPC++/C++ Compiler**](https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/dpc-compiler.html). This toolchain takes just under 1 GB for a minimal web install, neatly integrates into the Microsoft Visual Studio 2017 or 2019 IDEs at installation, and shows up as new project templates and a new Platform Toolset in the Project Properties dialog.
 
 Since I have already covered the setup for Visual Studio in another Wiki page, I will refer you to that page and highlight only the different steps here.
+
+**NOTE:** These instructions may not work if your PC does not have an Intel processor. Unfortunately I do not have any non-Intel PC to test.
 
 ### Getting started
 - Clone the Boost project for header-only use as follows in a **Intel oneAPI command prompt for _ARCHITECTURE_ for Visual Studio _YEAR_** window. You'll need [this bugfix](https://github.com/boostorg/boost/pull/494) (merged, but only to the "develop" branch yet) to be able to specify the toolset override.
@@ -50,3 +53,10 @@ The OpenSSL project does not officially support the Intel C++ Compiler, but ther
 
     > perl Configure VC-WIN32 --prefix=%CD% no-asm no-shared no-pic CC=icx "CFLAGS=/W3 /wd4090 /nologo -Wno-unused-function" LD=xilink
     > nmake
+
+### Using the Crypto++ library
+After switching the **cryptlib** project to use the Intel compiler, right-click it to go to its Properties.
+
+- Under **Configuration Properties -> C/C++ -> Code Generation [Intel C++]** change the **Intel Processor-Specific Optimization** setting to **Same as the host processor performing the compilation (/QxHost)**.
+
+- Under **Configuration Properties -> C/C++ -> Preprocessor**, enlist `CRYPTOPP_DISABLE_SHANI` in **Preprocessor Definitions** for both the "Debug" and "Release" build configurations. (This was necessary on my Surface Pro 4 with Intel Core i7-6650U; your system may not need this.)
