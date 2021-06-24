@@ -214,17 +214,14 @@ Finally, consider installing the [EditorConfig plugin for NetBeans](https://gith
 
 - In a Terminal, source in the script created earlier so that the toolchain is located in the `PATH`.
 
-- Clone the modular Boost repo (including submodules) and set up the headers. You'll need [my bugfix in Boost.Build](https://github.com/boostorg/build/pull/722):
+- Clone the modular Boost repo (including submodules) and set up the headers. The bootstrap script expects to find the "sunpro" toolchain in `/opt/SUNWspro`, so we need to set up a symlink. Also the generated `project-config.jam` causes problems so we can delete it:
     ```
     $ git clone https://github.com/boostorg/boost.git
     $ cd boost
     $ git submodule update --init --recursive
-    $ pushd tools/build
-    $ git remote add tanzislam https://github.com/tanzislam/build.git
-    $ git fetch tanzislam
-    $ git merge tanzislam/patch-1
-    $ popd
-    $ ./bootstrap.sh -with-toolset=sun
+    $ sudo ln -s /opt/developerstudio12.6 /opt/SUNWspro
+    $ ./bootstrap.sh -with-toolset=sunpro
+    $ rm project-config.jam
     $ ./b2 headers
     ```
 
