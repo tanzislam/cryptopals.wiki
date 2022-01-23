@@ -37,7 +37,7 @@ This does not mean an IDE cannot be used for development, but simply that some e
 
     **UPDATE:** As of [commit 88269cd36](https://github.com/google/googletest/pull/1219) the Visual Studio projects of Google Test have been moved into a `2010` subdirectory inside `${GTEST_DIR}\googletest\msvc`. They also emit their outputs (`.lib` files) into peculiarly-named directories, so to find them at link-time your Challenge project will need the **Use Library Dependency Inputs** option enabled (this is done below when linking in the Hunspell library, as an example).
 
-    **UPDATE:** As of [commit 60a6d5fc34](https://github.com/google/googletest/commits/master?after=3f05f651ae3621db58468153e32016bc1397800b+183) the Visual Studio projects of Google Test have been removed. So now you'll have to extract them from the Git history using: `git checkout 60a6d5fc34~1 -- googletest/msvc`.
+    **UPDATE:** As of [commit 60a6d5fc34](https://github.com/google/googletest/commits/main?after=3f05f651ae3621db58468153e32016bc1397800b+183) the Visual Studio projects of Google Test have been removed. So now you'll have to extract them from the Git history using: `git checkout 60a6d5fc34~1 -- googletest/msvc`.
 
 - Enlist the now-opened `gtest` and `gtest_main` projects under **References** of your Challenge-specific project.
 
