@@ -28,11 +28,10 @@ There is a final usability note to keep in mind: the code editor allows the curs
     ```
 
 - Embarcadero [provides their own](http://docwiki.embarcadero.com/RADStudio/Seattle/en/Boost) configured/supported version of the Boost v1.55.0 libraries (for the `bcc32c.exe` compiler) as a GetIt Package. However, that version of Boost is just a bit too old for us; in particular, [`boost::optional<>::value_or()` wasn't implemented until Boost v1.56.0](https://github.com/boostorg/optional/commit/3984c9f9a157ef116cea69bc8bb20f433320eb61). (**UPDATE:** Since C++Builder v10.3 the GetIt Package [has been upgraded to Boost v1.68.0](http://docwiki.embarcadero.com/RADStudio/Rio/en/Boost), but I am retaining these notes for using the latest upstream version at any time -- which [has](https://github.com/boostorg/config/pull/327) been [updated](https://github.com/boostorg/build/pull/551) to work with Clang-based `bcc32x.exe` (introduced in C++Builder 10.2.3) as the `embarcadero` toolchain.) To get started we'll need to compile some of Boost's header-only libraries using C++Builder:
-  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt. Note that you'll need [this bugfix](https://github.com/boostorg/boost/pull/494) (merged into the "develop" branch) to be able to specify the toolset override.
+  * Fully clone the modular Boost repository from GitHub (this is a substantial download) and prepare the headers as described in the [Getting Started guide](https://github.com/boostorg/wiki/wiki/Getting-Started%3A-Overview#installing-boost) using the following commands in Windows Command Prompt.
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
-    > git checkout origin/develop
     > git submodule update --init --recursive
     > bootstrap.bat borland
     > b2 headers
@@ -40,7 +39,7 @@ There is a final usability note to keep in mind: the code editor allows the curs
 
     We will refer to this directory as `${BOOST_DIR}` from now on.
 
-  * Boost.Build's `embarcadero` toolchain expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then the final `b2 headers` command above will fail. In that situation you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://boostorg.github.io/build/manual/develop/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%\user-config.jam` file containing the following lines:
+  * Boost.Build's `embarcadero` toolchain expects both the 32-bit and the 64-bit toolchain to be installed, so if you have installed only the 32-bit toolchain then the final `b2 headers` command above will fail. In that situation you need to [register a version of the `embarcadero` toolchain to invoke `bcc32x.exe`](https://www.bfgroup.xyz/b2/manual/release/index.html#bbv2.overview.configuration), and the easiest way to do so is to create a `%HOMEDRIVE%%HOMEPATH%\user-config.jam` file containing the following lines:
     ```
     using embarcadero : 7.40 : bcc32x.exe ;
     using gcc ;
@@ -193,12 +192,6 @@ The Hunspell library doesn't support C++Builder out-of-the-box. To build it we w
 - When compiling against Boost.System, the Windows SDK included with C++Builder encounters a compilation error because the `ntverp.h` header cannot find the `ntverp.ver` file for inclusion. The issue is worked around by creating a blank file of that name in `C:\Program Files (x86)\Embarcadero\Studio\19.0\include\windows\sdk` with administrative access.
 
     **UPDATE:** This problem has been fixed in C++Builder 10.3 update 2.
-
-- There is also a bug with mismatched toolset names during autolinking. My [patch to fix it](https://github.com/boostorg/config/pull/346) is has been accepted into "develop" but still isn't promoted to "master", so you'll need that branch:
-    ```
-    > cd ${BOOST_DIR}\libs\config
-    > git checkout develop
-    ```
 
 - Starting with C++Builder 10.3, the Clang-based compiler encounters problems with some double-braced initialization code in Boost.Asio. You'll need [my patch](https://github.com/boostorg/asio/pull/210) to work around that:
     ```

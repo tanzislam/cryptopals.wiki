@@ -12,11 +12,10 @@ Since I have already covered the setup for Visual Studio in another Wiki page, I
 **NOTE:** These instructions may not work if your PC does not have an Intel processor. Unfortunately I do not have any non-Intel PC to test.
 
 ### Getting started
-- Clone the Boost project for header-only use as follows in a **Intel oneAPI command prompt for _ARCHITECTURE_ for Visual Studio _YEAR_** window. You'll need [this bugfix](https://github.com/boostorg/boost/pull/494) (merged, but only to the "develop" branch yet) to be able to specify the toolset override.
+- Clone the Boost project for header-only use as follows in a **Intel oneAPI command prompt for _ARCHITECTURE_ for Visual Studio _YEAR_** window.
     ```
     > git clone https://github.com/boostorg/boost.git
     > cd boost
-    > git checkout origin/develop
     > git submodule update --init --recursive -j 4
     > set CXX=icx.exe
     > set "B2_CXX_LINK=/link advapi32.lib user32.lib"
@@ -32,9 +31,9 @@ Configure the MSVC projects as before. At the end, right-click the Solution, go 
 ### Linking in a Boost library
 Boost has support for the classic Intel compiler (`icl.exe`), which is not included in the Intel oneAPI Base Toolkit. There is an [open request to support it](https://github.com/boostorg/build/issues/697), but for now I managed to make it work with the new compiler (`icx.exe`) as follows:
 
-- Change [line 316 of `${BOOST_DIR}\tools\build\src\tools\intel-win.jam`](https://github.com/boostorg/build/blob/develop/src/tools/intel-win.jam#L316) to mention `$(command)` instead of `icl`.
+- Change [line 316 of `${BOOST_DIR}\tools\build\src\tools\intel-win.jam`](https://github.com/boostorg/build/blob/develop/src/tools/intel-win.jam#L364) to mention `$(command)` instead of `icl`.
 
-- Change the [logic in `${BOOST_DIR}\libs\config\include\boost\config\auto_link.hpp`](https://github.com/boostorg/config/blob/develop/include/boost/config/auto_link.hpp#L200-L203) to also check for `__INTEL_LLVM_COMPILER` in addition to `__ICL` when setting `BOOST_LIB_TOOLSET` to `iw`.
+- Change the [logic in `${BOOST_DIR}\libs\config\include\boost\config\auto_link.hpp`](https://github.com/boostorg/config/blob/develop/include/boost/config/auto_link.hpp#L205-L208) to also check for `__INTEL_LLVM_COMPILER` in addition to `__ICL` when setting `BOOST_LIB_TOOLSET` to `iw`.
 
 - Create a `%HOMEDRIVE%%HOMEPATH%\user-config.jam` file containing:
     ```
